@@ -1,0 +1,62 @@
+{
+  "status": "partial_clean_due_to_pc_sleep",
+  "clean_start_wib": "2026-12-11 17:10:15 WIB",
+  "clean_end_wib": "2026-12-11 17:42:01 WIB",
+  "clean_duration_sec": 1907,
+  "clean_duration_min": 31.8,
+  "sleep_transition": {
+    "elapsed_sec": 1907,
+    "from_wib": "17:42:01",
+    "to_wib": "18:38:12",
+    "gap_sec": 3371.0
+  },
+  "c02_crossed": 577,
+  "c03_crossed": 428,
+  "conservation_ratio_dn_over_up": 0.742,
+  "c02_rate_per_hour": 1089,
+  "c03_rate_per_hour": 808,
+  "c02_avg_smp": 5.28,
+  "c03_avg_smp": 13.18,
+  "c02_avg_queue": 4.8,
+  "c03_avg_queue": 12.8,
+  "c03_pct_time_queued_ge3": 99.8,
+  "c02_pct_time_queued_ge3": 83.1,
+  "c02_median_moving_kmh": 7.0,
+  "c03_median_moving_kmh": 5.9,
+  "theoretical_eta_median_sec": 83.1,
+  "xcorr_clean_win30": {
+    "flux": {
+      "best_lag": 180,
+      "best_r": 0.015,
+      "fwd_lag": 180,
+      "fwd_r": 0.015,
+      "bwd_lag": -79,
+      "bwd_r": -0.02
+    },
+    "queue": {
+      "best_lag": -127,
+      "best_r": 0.286,
+      "fwd_lag": 45,
+      "fwd_r": -0.022,
+      "bwd_lag": -127,
+      "bwd_r": 0.286
+    },
+    "smp": {
+      "best_lag": -119,
+      "best_r": 0.191,
+      "fwd_lag": 17,
+      "fwd_r": 0.003,
+      "bwd_lag": -119,
+      "bwd_r": 0.191
+    },
+    "speed": {
+      "best_lag": -118,
+      "best_r": 0.203,
+      "fwd_lag": 180,
+      "fwd_r": 0.152,
+      "bwd_lag": -118,
+      "bwd_r": 0.203
+    }
+  },
+  "note": "Raw CSV rows after elapsed_sec sleep jump were burst-emitted when the OS resumed from standby at 18:38 WIB and MUST be excluded to avoid spurious step-function correlation (raw r=0.5301 was an artifact of zeros after sleep)."
+}

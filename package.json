@@ -1,0 +1,14 @@
+{
+  "name": "38.-web-farme-digital",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "@cloudflare/playwright": "1.5.0"
+  }
+}

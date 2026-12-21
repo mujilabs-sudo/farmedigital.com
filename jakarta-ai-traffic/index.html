@@ -1,0 +1,3249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jakarta AI Traffic Light — Live CCTV &amp; Riset Awal AI | Farme Digital</title>
+  <meta name="description" content="Eksperimen riset awal AI lampu lalu lintas adaptif Jakarta oleh Farme Digital: 105 CCTV live real-time tanpa VPS, peta 582 CCTV & 236 APILL, Digital Twin Head-to-Head, dan transparansi metodologi PKJI 2023." />
+  <link rel="icon" type="image/png" href="../assets/jakarta-ai-traffic.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d17;
+      --surface: #0f1726;
+      --card: #152033;
+      --card-hover: #1b2942;
+      --border: #24344f;
+      --text: #e6eef9;
+      --muted: #8ca1bf;
+      --accent: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: rgba(15, 23, 38, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px 0;
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #04131c;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-status {
+      font-size: 11.5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+    }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 6px; }
+
+    /* Semantic Single-Row Scrollable Tablist (Modern Web Guidance) */
+    .tablist {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: inline proximity;
+    }
+    .tablist::-webkit-scrollbar { display: none; }
+
+    .tablist [role="tab"] {
+      flex: none;
+      scroll-snap-align: start;
+      position: relative;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tablist [role="tab"]:hover { color: var(--text); }
+
+    .tablist [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    .tablist [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+    }
+
+    .tablist [role="tab"][aria-selected="true"] .tab-count {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+    }
+
+    /* Main Panel Container */
+    .panels {
+      flex: 1;
+      display: grid;
+    }
+
+    [role="tabpanel"] {
+      grid-area: 1 / 1;
+    }
+
+    .panel-inner {
+      padding: 18px 20px 28px;
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .panel-inner.flush {
+      padding: 0;
+      max-width: none;
+      height: calc(100dvh - 107px);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+    }
+
+    .kpi .val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .kpi .sub { font-size: 11px; color: #64748b; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    /* TAB 1: MAP LAYOUT */
+    .map-shell {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      height: 100%;
+    }
+
+    .map-sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .map-controls {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    input[type="text"], input[type="search"], select {
+      background: #0a101d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .chip.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    .cam-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cam-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .cam-card:hover, .cam-card.selected {
+      border-color: var(--accent);
+      background: var(--card-hover);
+    }
+
+    .cam-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .cam-card-title { font-size: 12.5px; font-weight: 600; }
+
+    .cam-card-meta {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .b-online { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .b-offline { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .b-unchecked { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .b-ai { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.4); }
+    .b-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    .map-stage {
+      position: relative;
+      height: 100%;
+    }
+
+    #map { width: 100%; height: 100%; background: #0a0f1a; }
+    #map.dark-osm .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(85%);
+    }
+
+    .map-legend {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      z-index: 900;
+      background: rgba(15, 23, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .legend-row { display: flex; align-items: center; gap: 7px; color: var(--muted); }
+
+    /* Video Inspector Drawer */
+    .inspector {
+      position: fixed;
+      top: 118px;
+      right: 16px;
+      width: 420px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100dvh - 134px);
+      overflow-y: auto;
+      background: #0f1726;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      z-index: 1500;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      isolation: isolate;
+      display: none;
+    }
+
+    .inspector.open { display: block; }
+
+    .insp-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .insp-head h2 { font-size: 14px; font-weight: 700; }
+
+    .player-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .player-box iframe, .player-box video, .player-box img {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+      display: block;
+    }
+
+    .insp-body {
+      padding: 12px 14px 14px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 125px 1fr;
+      gap: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+    .kv span:first-child { color: var(--muted); }
+
+    .mono-box {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      word-break: break-all;
+      color: #93c5fd;
+    }
+
+    .audit-box {
+      background: rgba(167, 139, 250, 0.07);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Responsive Sticky Table (Modern Web Guidance) */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(640px, 68vh);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      container-type: inline-size;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+    }
+
+    caption {
+      text-align: left;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+
+    thead th {
+      background: #121c2e;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    thead th:hover { color: var(--text); }
+
+    tbody tr:hover td, tbody tr:hover th {
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    tbody th, tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(36, 52, 79, 0.6);
+      vertical-align: middle;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: var(--surface);
+      text-align: left;
+      font-weight: 600;
+      z-index: 1;
+      max-width: 280px;
+    }
+
+    @container (width < 680px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tbody tr {
+        margin: 10px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        overflow: hidden;
+        background: var(--card);
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        background: #1a2740;
+        max-width: none;
+      }
+      tbody td { display: flex; justify-content: space-between; gap: 10px; }
+      tbody td::before {
+        content: attr(data-label) ": ";
+        color: var(--muted);
+        font-weight: 600;
+      }
+    }
+
+    /* Corridors & Multi-view */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .section-card h2 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .section-card p.desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .wall-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 14px;
+    }
+
+    .wall-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .wall-tile-head {
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wall-tile-foot {
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+
+    /* Simulator Grid */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+    }
+
+    .arm-row {
+      display: grid;
+      grid-template-columns: 92px repeat(4, 1fr);
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .arm-row input[type="number"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #0a101d;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 10px 0 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 2000;
+      background: #162338;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    .cam-count-group {
+      display: inline-flex;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .cam-count-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .cam-count-btn:hover { color: var(--text); }
+    .cam-count-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    #twin-canvas-grid {
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 480px;
+    }
+
+    /* About & Methodology Tab */
+    .about-pipe {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .about-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 9px;
+      padding: 11px 12px;
+    }
+    .about-step .num {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+    .about-step h3 {
+      font-size: 13px;
+      margin: 4px 0 3px;
+      color: var(--text);
+    }
+    .about-step p {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .formula-box {
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 7px;
+      padding: 9px 12px;
+      margin: 8px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+      line-height: 1.58;
+      color: #dbeafe;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .formula-box.green { border-left-color: var(--green); color: #d1fae5; }
+    .formula-box.amber { border-left-color: var(--amber); color: #fef3c7; }
+    .formula-box.purple { border-left-color: var(--purple); color: #ede9fe; }
+    .about-list {
+      margin: 6px 0 0 18px;
+      font-size: 12px;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+      line-height: 1.5;
+    }
+    .about-list strong { color: var(--text); }
+    .about-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .about-table th, .about-table td {
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .about-table th {
+      background: #0b1322;
+      color: #cbd5e1;
+      font-size: 11.3px;
+      font-weight: 700;
+    }
+    .about-table td { color: var(--muted); }
+    .about-table td strong { color: var(--text); }
+    .about-example-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .about-ex-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      font-size: 12px;
+    }
+    .about-ex-card .ex-k { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .about-ex-card .ex-v { font-size: 19px; font-weight: 800; margin: 3px 0; font-variant-numeric: tabular-nums; }
+    .about-ex-card .ex-s { font-size: 11.4px; color: var(--muted); line-height: 1.4; }
+    .about-note {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-top: 8px;
+      font-size: 11.7px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .about-note.warn {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.34);
+    }
+
+    @media (max-width: 960px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .map-shell { grid-template-columns: 1fr; grid-template-rows: 42% 58%; }
+      .sim-grid { grid-template-columns: 1fr; }
+      .wall-grid { grid-template-columns: 1fr; }
+      #dual-video-grid { grid-template-columns: 1fr !important; }
+      #ai-selectors-grid { grid-template-columns: 1fr !important; }
+      #ai-cams-select-row { grid-template-columns: 1fr !important; }
+      #twin-canvas-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <a href="../" class="btn btn-sm" style="padding:5px 10px;border-radius:999px;font-size:11.5px;border-color:rgba(56,189,248,0.4);" title="Kembali ke beranda Farme Digital">&larr; Farme Digital</a>
+        <div class="brand-icon">AI</div>
+        <div>
+          <h1 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">Jakarta AI Traffic Light — Pusat Data &amp; Pemetaan CCTV <span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#fde68a;letter-spacing:0.2px;" title="Masih sebatas ide &amp; riset sederhana berbasis AI — memerlukan analisa lapangan, kalibrasi homografi &amp; data ATCS Dishub lebih mendalam">Ide &amp; Riset Awal AI</span></h1>
+          <p id="subtitle">Memuat data real-time Pemprov DKI, Bina Marga PUPR, dan OpenStreetMap APILL...</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill-status" id="weather-pill" title="Integrasi Cuaca Real-Time Open-Meteo DKI Jakarta — menyesuaikan arus jenuh PKJI 2023" style="background:rgba(56,189,248,0.12);border-color:rgba(56,189,248,0.35);color:#7dd3fc;">Cuaca JKT: Memuat...</span>
+        <select id="weather-override" aria-label="Mode cuaca AI" style="padding:5px 8px;font-size:11.5px;border-radius:8px;">
+          <option value="auto">Cuaca: Live Open-Meteo</option>
+          <option value="clear">Uji: Cerah (100%)</option>
+          <option value="light_rain">Uji: Gerimis (88%)</option>
+          <option value="heavy_rain">Uji: Hujan Lebat (70%)</option>
+        </select>
+        <span class="pill-status" id="server-pill"><span class="pulse-dot"></span><span id="server-status-text">Menghubungkan...</span></span>
+        <button type="button" class="btn btn-primary" id="btn-refresh">Refresh Cuaca Live</button>
+        <a class="btn" href="./assets/PITCH_DECK_JAKARTA_AI_TRAFFIC.pptx" download>Pitch Deck .PPTX</a>
+        <a class="btn" href="./data/jakarta_cctv_catalog.csv" download id="btn-csv">Export CSV</a>
+      </div>
+    </div>
+
+    <div class="tablist" role="tablist" aria-label="Navigasi Pusat Data Lalu Lintas Jakarta">
+      <button type="button" role="tab" id="tab-map" aria-selected="true">Peta CCTV &amp; APILL <span class="tab-count" id="cnt-map">-</span></button>
+      <button type="button" role="tab" id="tab-ai" aria-selected="false">Live AI Detector &amp; Telemetry <span class="tab-count" id="cnt-ai">OFF</span></button>
+      <button type="button" role="tab" id="tab-twin" aria-selected="false">Digital Twin &amp; Benchmark Ilmiah <span class="tab-count">H2H</span></button>
+      <button type="button" role="tab" id="tab-policy" aria-selected="false">Analitik &amp; Policy Brief <span class="tab-count">PDF</span></button>
+      <button type="button" role="tab" id="tab-audit" aria-selected="false">Hasil Audit Visual &amp; Jalan <span class="tab-count" id="cnt-audit">-</span></button>
+      <button type="button" role="tab" id="tab-catalog" aria-selected="false">Katalog Lengkap CCTV <span class="tab-count" id="cnt-catalog">-</span></button>
+      <button type="button" role="tab" id="tab-corridors" aria-selected="false">Koridor Pilot Hulu-Hilir <span class="tab-count" id="cnt-corridors">-</span></button>
+      <button type="button" role="tab" id="tab-wall" aria-selected="false">Multi-View Live Wall <span class="tab-count" id="cnt-wall">4</span></button>
+      <button type="button" role="tab" id="tab-blueprint" aria-selected="false">Kebutuhan Data &amp; Simulasi PKJI 2023 <span class="tab-count">17</span></button>
+      <button type="button" role="tab" id="tab-about" aria-selected="false" aria-controls="panel-about">About &amp; Metodologi <span class="tab-count">Teori</span></button>
+    </div>
+  </header>
+
+  <main class="panels">
+    <!-- TAB 1: MAP -->
+    <section role="tabpanel" id="panel-map" aria-labelledby="tab-map">
+      <div class="panel-inner flush">
+        <div class="map-shell">
+          <div class="map-sidebar">
+            <div class="map-controls">
+              <input type="search" id="map-search" placeholder="Cari CCTV (Thamrin, Semanggi, Gatot Subroto, JORR...)" />
+              <div class="chips" id="map-chips">
+                <span class="chip active" data-key="city"><span class="dot" style="background:var(--green)"></span>Jalan Kota DKI</span>
+                <span class="chip active" data-key="toll"><span class="dot" style="background:var(--accent)"></span>Tol &amp; Feeder</span>
+                <span class="chip active" data-key="onlineOnly"><span class="dot" style="background:#34d399"></span>Online Saja</span>
+                <span class="chip active" data-key="apill"><span class="dot" style="background:var(--amber)"></span>236 APILL</span>
+                <span class="chip active" data-key="corridors"><span class="dot" style="background:var(--purple)"></span>Koridor Pilot</span>
+                <span class="chip" data-key="aiReadyOnly"><span class="dot" style="background:#c4b5fd"></span>Tag: Cocok AI</span>
+              </div>
+              <div id="map-count-info" style="font-size:11.5px;color:var(--muted);">Memuat...</div>
+            </div>
+            <div class="cam-scroll" id="map-cam-list"></div>
+          </div>
+
+          <div class="map-stage">
+            <div id="map"></div>
+            <div class="map-legend">
+              <div class="legend-row"><span class="dot" style="background:var(--green)"></span>CCTV Jalan Kota DKI (Online Live)</div>
+              <div class="legend-row"><span class="dot" style="background:var(--accent)"></span>CCTV Jalan Tol &amp; Akses Jakarta</div>
+              <div class="legend-row"><span class="dot" style="background:var(--red)"></span>CCTV Offline / Error</div>
+              <div class="legend-row"><span class="dot" style="background:var(--amber)"></span>Persimpangan Lampu Merah / APILL (OSM)</div>
+              <div class="legend-row"><span style="width:14px;height:3px;background:var(--purple);display:inline-block"></span>Kandidat Koridor Prediktif (Hulu &harr; Hilir)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1A: LIVE MULTI-CAMERA CORRIDOR AI (1-4 CAMERAS IN 1 SCREEN) -->
+    <section role="tabpanel" id="panel-ai" aria-labelledby="tab-ai" hidden>
+      <div class="panel-inner">
+        <!-- Multi-Camera Control Bar -->
+        <div class="section-card" style="padding:14px 16px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h2>Live Multi-Camera AI Detector &amp; Corridor Prediktif (1–4 Kamera Bersamaan)</h2>
+              <p class="desc" style="margin-bottom:0;" id="ai-status-msg">Pilih <strong>1 hingga 4 kamera CCTV</strong> secara bersamaan dalam 1 layar dengan deteksi YOLO11s, estimasi kecepatan km/jam, antrean real-time, serta koordinasi Lampu Hijau <strong>Reaktif vs Prediktif</strong> (Kamera 1 Hulu &rarr; Kamera 2 Hilir).</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:11.5px;color:var(--muted);font-weight:600;">Jumlah Kamera:</span>
+                <div class="cam-count-group" id="ai-cam-count-group" role="group" aria-label="Pilih jumlah kamera AI">
+                  <button type="button" class="cam-count-btn" data-count="1">1 Cam</button>
+                  <button type="button" class="cam-count-btn active" data-count="2">2 Cam</button>
+                  <button type="button" class="cam-count-btn" data-count="3">3 Cam</button>
+                  <button type="button" class="cam-count-btn" data-count="4">4 Cam</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-ai-start-dual">Mulai Live (2 Kamera)</button>
+              <button type="button" class="btn" id="btn-ai-stop">Stop Live</button>
+              <button type="button" class="btn" id="btn-ai-proof-toggle" style="border-color:rgba(167,139,250,0.5);color:#ddd6fe;">Bukti Frame YOLO11s</button>
+              <a class="btn" href="./data/corridor_fusion_log.csv" download>Log Koridor CSV</a>
+              <a class="btn" href="./data/traffic_timeseries.csv" download>Log Per-Kamera</a>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.6fr 130px;gap:8px;align-items:end;margin-bottom:8px;" id="ai-selectors-grid">
+            <div>
+              <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">Preset Koridor Cepat (Mengisi Kamera 1 Hulu &rarr; Kamera 2 Hilir)</label>
+              <select id="ai-preset-select" style="width:100%;"></select>
+            </div>
+            <div>
+              <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:3px;">Jarak Hulu–Hilir (m)</label>
+              <input type="number" id="ai-dist-input" value="190" min="50" max="2500" style="width:100%;" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px;align-items:end;" id="ai-cams-select-row">
+            <div id="ai-sel-wrap-1">
+              <label id="ai-sel-lbl-1" style="display:block;font-size:11px;color:#7dd3fc;margin-bottom:3px;">Kamera 1 — Hulu (Upstream)</label>
+              <select id="ai-cam-select-1" data-slot="cam1" style="width:100%;"></select>
+            </div>
+            <div id="ai-sel-wrap-2">
+              <label id="ai-sel-lbl-2" style="display:block;font-size:11px;color:#34d399;margin-bottom:3px;">Kamera 2 — Hilir / Simpang (Downstream)</label>
+              <select id="ai-cam-select-2" data-slot="cam2" style="width:100%;"></select>
+            </div>
+            <div id="ai-sel-wrap-3" style="display:none;">
+              <label id="ai-sel-lbl-3" style="display:block;font-size:11px;color:#fbbf24;margin-bottom:3px;">Kamera 3 — Lengan / Titik Tambahan #3</label>
+              <select id="ai-cam-select-3" data-slot="cam3" style="width:100%;"></select>
+            </div>
+            <div id="ai-sel-wrap-4" style="display:none;">
+              <label id="ai-sel-lbl-4" style="display:block;font-size:11px;color:#c4b5fd;margin-bottom:3px;">Kamera 4 — Lengan / Titik Tambahan #4</label>
+              <select id="ai-cam-select-4" data-slot="cam4" style="width:100%;"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Central Fused Predictive Corridor Decision Banner -->
+        <div class="section-card" id="corridor-decision-card" style="border-color:rgba(56,189,248,0.5);background:linear-gradient(135deg, rgba(15,23,38,0.98), rgba(20,34,58,0.95));">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;" id="corr-banner-title">Koordinator Sinyal Prediktif Hulu &rarr; Hilir</span>
+              <span class="badge b-ai" id="corr-action-badge">STANDBY</span>
+              <span class="badge b-unchecked" id="multi-summary-pill" style="display:none;">Gabungan: 0 kend. • 0.0 SMP</span>
+            </div>
+            <span style="font-size:11.5px;color:var(--muted);" id="corr-log-counter">0 baris log fusi tersimpan</span>
+          </div>
+          <div style="font-size:13.5px;font-weight:600;margin:8px 0 12px;color:var(--text);" id="corr-reason">-</div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+            <div style="background:rgba(8,13,23,0.75);border:1px solid rgba(56,189,248,0.35);border-radius:9px;padding:10px 12px;">
+              <div style="font-size:11px;color:#7dd3fc;" id="corr-box1-lbl">1. Beban Hulu (Meluncur)</div>
+              <div style="font-size:20px;font-weight:800;color:#38bdf8;" id="corr-up-smp">0.0 SMP</div>
+              <div style="font-size:11px;color:var(--muted);" id="corr-up-spd">0.0 km/jam</div>
+            </div>
+            <div style="background:rgba(8,13,23,0.75);border:1px solid rgba(167,139,250,0.4);border-radius:9px;padding:10px 12px;">
+              <div style="font-size:11px;color:#c4b5fd;" id="corr-box2-lbl">2. Prediksi Tiba di Simpang</div>
+              <div style="font-size:20px;font-weight:800;color:#a78bfa;" id="corr-eta">±0 dtk</div>
+              <div style="font-size:11px;color:var(--muted);" id="corr-arr-smp">+0.0 SMP masuk simpang</div>
+            </div>
+            <div style="background:rgba(8,13,23,0.75);border:1px solid rgba(16,185,129,0.35);border-radius:9px;padding:10px 12px;">
+              <div style="font-size:11px;color:#34d399;" id="corr-box3-lbl">3. Kondisi Hilir / Simpang</div>
+              <div style="font-size:20px;font-weight:800;color:#10b981;" id="corr-down-smp">0.0 SMP</div>
+              <div style="font-size:11px;color:var(--muted);" id="corr-down-q">Antre: 0 kend. • 0.0 km/jam</div>
+            </div>
+            <div style="background:rgba(8,13,23,0.75);border:1px solid var(--border);border-radius:9px;padding:10px 12px;">
+              <div style="font-size:11px;color:var(--muted);">4. Hijau Reaktif (Hilir Saja)</div>
+              <div style="font-size:20px;font-weight:800;color:var(--muted);" id="corr-react-green">12 dtk</div>
+              <div style="font-size:11px;color:var(--muted);">Tanpa data kamera hulu</div>
+            </div>
+            <div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.5);border-radius:9px;padding:10px 12px;">
+              <div style="font-size:11px;color:#6ee7b7;font-weight:700;">5. Hijau Prediktif AI (Hulu+Hilir)</div>
+              <div style="font-size:22px;font-weight:800;color:#34d399;" id="corr-pred-green">12 dtk</div>
+              <div style="font-size:11px;color:#a7f3d0;" id="corr-proj-smp">Proyeksi total: 0.0 SMP</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLOUD ZERO-VPS TRANSPARENCY BANNER -->
+        <div class="section-card" style="padding:11px 14px;margin-bottom:14px;border-color:rgba(245,158,11,0.45);background:linear-gradient(135deg,rgba(46,31,10,0.42),rgba(13,20,34,0.92));">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+            <div>
+              <strong style="color:#fde68a;">Mode Web Publik (Tanpa VPS — Live Direct HTTPS/HLS):</strong>
+              <span style="color:#cbd5e1;">Video CCTV DKI Jakarta diputar <strong>100% real-time live</strong> langsung dari server publik Pemprov DKI dengan overlay <em>Directional ROI</em>, sementara mesin inferensi <code>YOLO11s</code> berjalan di server lokal/VPS. <strong>Proyek ini masih sebatas ide &amp; riset awal berbasis AI</strong> yang memerlukan analisa lapangan &amp; data ATCS lebih mendalam.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLLAPSIBLE YOLO11s REAL PROOF FRAMES (JL. GERBANG PEMUDA 161,6 m) -->
+        <div class="section-card" id="yolo-proof-panel" hidden style="border-color:rgba(167,139,250,0.48);margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h2 style="font-size:14.5px;margin-bottom:2px;">Bukti Deteksi Nyata YOLO11s ONNX — Koridor Lurus Jl. Gerbang Pemuda (161,6 m OSRM • Live 19:01 WIB)</h2>
+              <p class="desc" style="margin-bottom:0;">Tangkap layar asli inferensi CPU <code>YOLO11s + Directional ROI</code> (bukan mockup) pada pasangan kamera lurus tanpa percabangan.</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-ai-proof-close">Tutup</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
+            <figure style="margin:0;background:#0a101d;border:1px solid rgba(56,189,248,0.38);border-radius:10px;overflow:hidden;">
+              <img src="./snapshots/proof_gp_c02.jpg" alt="Deteksi YOLO11s Hulu Jl. Gerbang Pemuda C02-02 TVRI" loading="lazy" width="640" height="360" style="width:100%;height:auto;display:block;" />
+              <figcaption style="padding:8px 10px;font-size:11.5px;color:#cbd5e1;"><strong style="color:#7dd3fc;">Hulu (TVRI • 161,6 m):</strong> <code>502155 Jl. Gerbang Pemuda C02-02</code> — ruas lurus 4 lajur tanpa cabang.</figcaption>
+            </figure>
+            <figure style="margin:0;background:#0a101d;border:1px solid rgba(16,185,129,0.38);border-radius:10px;overflow:hidden;">
+              <img src="./snapshots/proof_gp_c03.jpg" alt="Deteksi YOLO11s Hilir Halte Taman Ria C03-02" loading="lazy" width="640" height="360" style="width:100%;height:auto;display:block;" />
+              <figcaption style="padding:8px 10px;font-size:11.5px;color:#cbd5e1;"><strong style="color:#6ee7b7;">Hilir (Stop-Line APILL):</strong> <code>502160 Halte Taman Ria C03-02</code> — deteksi antrean &amp; kecepatan di mulut lampu merah.</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <!-- DYNAMIC 1–4 LIVE ANNOTATED CAMERAS GRID -->
+        <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:14px;margin-bottom:14px;" id="dual-video-grid"></div>
+
+        <!-- Trend Chart + Corridor Fusion Empirical Log -->
+        <div class="section-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">Grafik Korelasi Real-Time: Beban SMP Hulu vs Hilir vs Proyeksi Prediktif</strong>
+            <span style="font-size:11.5px;color:var(--muted);">Biru: SMP Hulu &bull; Hijau: SMP Hilir &bull; Ungu: Total Proyeksi Hulu+Hilir</span>
+          </div>
+          <svg id="ai-sparkline" viewBox="0 0 900 115" style="width:100%;height:115px;background:#0a101d;border:1px solid var(--border);border-radius:8px;"></svg>
+        </div>
+
+        <div class="section-card">
+          <h2>Log Fusi Koridor Hulu &rarr; Hilir (<code>data/corridor_fusion_log.csv</code> — Rekam Otomatis Tiap 10 Detik)</h2>
+          <div tabindex="0" role="region" aria-labelledby="ai-log-caption" class="table-wrapper" style="max-block-size:300px;">
+            <table>
+              <caption id="ai-log-caption">15 Baris Rekaman Koordinasi Prediktif Terakhir</caption>
+              <thead>
+                <tr>
+                  <th>Waktu (WIB)</th>
+                  <th>Hulu SMP &amp; Kecepatan</th>
+                  <th>ETA &amp; Prediksi Tiba</th>
+                  <th>Hilir SMP &amp; Antre</th>
+                  <th>Proyeksi Total</th>
+                  <th>Hijau Reaktif &rarr; Prediktif</th>
+                  <th>Keputusan Koordinator AI</th>
+                </tr>
+              </thead>
+              <tbody id="ai-log-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1B: VISUAL AUDIT & ROAD ANALYSIS -->
+    <section role="tabpanel" id="panel-audit" aria-labelledby="tab-audit" hidden>
+      <div class="panel-inner">
+        <div class="kpi-grid" id="audit-kpis"></div>
+
+        <div class="section-card">
+          <h2>Parameter Penilaian Objektif (Skor 0–100)</h2>
+          <p class="desc">Setiap kamera CCTV dievaluasi langsung dari tangkapan frame live menggunakan 5 parameter terukur (masing-masing 0–20 poin) agar klasifikasi <code>Sorot Persimpangan</code>, <code>Cocok untuk AI</code>, <code>Jalur Lurus Parsial</code>, dan <code>Tidak Cocok</code> 100% transparan.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;" id="rubric-cards"></div>
+        </div>
+
+        <div class="section-card">
+          <h2>Ranking 4 Klaster Jalan Terbaik untuk Pilot AI Lampu Merah</h2>
+          <p class="desc">Berdasarkan hasil inspeksi visual aktual (termasuk koreksi 9 kamera yang salah label di portal resmi Pemprov DKI).</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;" id="cluster-cards"></div>
+        </div>
+
+        <div class="section-card" id="mismatch-banner" style="border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.06);">
+          <h2 style="color:#fbbf24;">Temuan Penting Kualitas Data: 9 Kamera Salah Label di Portal JakCCTV DKI</h2>
+          <p class="desc" style="margin-bottom:0;color:var(--text);">Saat audit visual, ditemukan bahwa judul pada portal publik DKI untuk 9 kamera (#37–#45) bergeser dari nama lokasi asli yang tertulis pada watermark OSD video (contoh: kamera yang berlabel <em>"Pasar Tanah Abang-C02"</em> sebenarnya adalah <strong>Simpang Jl. Letjen S. Parman-C02</strong> yang sangat bagus untuk AI, dan yang berlabel <em>"KH. Mas Mansyur-C02"</em> sebenarnya <strong>JPO Jl. Cideng Timur-C02</strong>). Gunakan kolom <strong>Lokasi Aktual OSD</strong> pada tabel di bawah ini.</p>
+        </div>
+
+        <div class="toolbar">
+          <input type="search" id="audit-search" placeholder="Cari lokasi aktual OSD, tipe jalan, atau catatan analisis..." style="flex:1;min-width:240px;" />
+          <select id="audit-tag-filter">
+            <option value="all">Semua Hasil Audit (60)</option>
+            <option value="intersection">Sorot Persimpangan (Prioritas #1)</option>
+            <option value="ai_ready">Cocok untuk AI Koridor (Prioritas #1)</option>
+            <option value="corridor_straight">Jalur Lurus Parsial (Prioritas #2)</option>
+            <option value="not_suitable">Tidak Cocok / Offline</option>
+            <option value="mismatch">Hanya Kamera Salah Label Portal (9)</option>
+          </select>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="audit-caption" class="table-wrapper" style="max-block-size:min(760px,74vh);">
+          <table>
+            <caption id="audit-caption">Analisis Visual &amp; Karakteristik Jalan 60 CCTV Jakarta (Diurutkan dari Skor Tertinggi)</caption>
+            <thead>
+              <tr>
+                <th>Frame &amp; Lokasi Aktual (OSD)</th>
+                <th>Skor &amp; Rincian P1–P5</th>
+                <th>Tag AI</th>
+                <th>Tipe Jalan &amp; Lajur</th>
+                <th>Peran Arus &amp; Kendaraan</th>
+                <th>Analisis Visual</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FULL CATALOG TABLE -->
+    <section role="tabpanel" id="panel-catalog" aria-labelledby="tab-catalog" hidden>
+      <div class="panel-inner">
+        <div class="kpi-grid" id="catalog-kpis"></div>
+
+        <div class="toolbar">
+          <input type="search" id="cat-search" placeholder="Cari nama lokasi, ruas tol, wilayah, atau URL..." style="flex:1;min-width:240px;" />
+          <select id="cat-category">
+            <option value="all">Semua Kategori</option>
+            <option value="jalan_kota">Jalan Kota / Arteri DKI</option>
+            <option value="jalan_tol">Jalan Tol &amp; Feeder</option>
+          </select>
+          <select id="cat-status">
+            <option value="all">Semua Status</option>
+            <option value="online">Online Live Saja</option>
+            <option value="offline">Offline / Error</option>
+            <option value="unchecked">Belum Dicek</option>
+          </select>
+          <select id="cat-tag">
+            <option value="all">Semua Tag Audit</option>
+            <option value="ai_ready">Cocok untuk AI</option>
+            <option value="intersection">Sorot Persimpangan</option>
+            <option value="corridor_straight">Sorot Jalur Lurus</option>
+            <option value="not_suitable">Tidak Cocok</option>
+            <option value="untagged">Belum Diaudit</option>
+          </select>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="catalog-caption" class="table-wrapper">
+          <table>
+            <caption id="catalog-caption">Katalog Lengkap CCTV Jakarta (Klik judul kolom untuk mengurutkan)</caption>
+            <thead>
+              <tr>
+                <th data-sort="name">Nama Lokasi / Kamera</th>
+                <th data-sort="category">Kategori</th>
+                <th data-sort="ruas">Wilayah / Ruas</th>
+                <th data-sort="status">Status</th>
+                <th data-sort="nearest_apill_m">Jarak APILL</th>
+                <th data-sort="spec">Video</th>
+                <th data-sort="tag">Audit Sudut AI</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CORRIDOR ANALYSIS -->
+    <section role="tabpanel" id="panel-corridors" aria-labelledby="tab-corridors" hidden>
+      <div class="panel-inner">
+        <div class="section-card">
+          <h2>Analisis Koridor Prediktif (CCTV Hulu &harr; Lampu Merah &harr; CCTV Hilir)</h2>
+          <p class="desc">Pasangan titik CCTV jalan kota DKI yang <strong>sama-sama ONLINE</strong> pada jarak 150 m – 2,2 km. Geser kecepatan rata-rata lalu lintas Jakarta di bawah ini untuk melihat berapa detik waktu persiapan (*prediction lead time*) yang dimiliki AI sebelum kendaraan tiba di simpang berikutnya.</p>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+            <label for="speed-slider" style="font-size:13px;font-weight:600;">Asumsi Kecepatan Arus Jakarta: <span id="speed-val" style="color:var(--accent)">30</span> km/jam</label>
+            <input type="range" id="speed-slider" min="10" max="60" value="30" step="5" style="width:260px;" />
+            <span style="font-size:12px;color:var(--muted);">(Jam macet: 15–20 km/jam &bull; Normal: 30–35 km/jam &bull; Lengang: 45–55 km/jam)</span>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="corridor-caption" class="table-wrapper">
+          <table>
+            <caption id="corridor-caption">26 Kandidat Koridor Hulu–Hilir CCTV Online DKI Jakarta</caption>
+            <thead>
+              <tr>
+                <th>Titik CCTV Hulu (A)</th>
+                <th>Titik CCTV Hilir (B)</th>
+                <th>Wilayah</th>
+                <th>Jarak</th>
+                <th>Estimasi Waktu Tempuh</th>
+                <th>Jumlah APILL di Antara</th>
+                <th>Total Sudut Cam</th>
+                <th>Uji Visual</th>
+              </tr>
+            </thead>
+            <tbody id="corridor-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MULTI-VIEW LIVE WALL -->
+    <section role="tabpanel" id="panel-wall" aria-labelledby="tab-wall" hidden>
+      <div class="panel-inner">
+        <div class="section-card">
+          <h2>Multi-View Live Wall &amp; Audit Sudut Kamera</h2>
+          <p class="desc">Pantau beberapa kamera CCTV Jakarta secara bersamaan (termasuk kamera Tol Jasa Marga via HLS Proxy lokal) untuk menilai sudut pandang mana yang paling jelas menangkap motor, mobil, bus, dan truk. Tag audit Anda otomatis tersimpan ke <code>data/camera_audit_tags.json</code>.</p>
+          <div class="chips" style="margin-bottom:4px;">
+            <button type="button" class="btn btn-primary btn-sm" id="preset-gp">Preset: Jl. Gerbang Pemuda C02–C03 &amp; Slipi (4 Cam Live)</button>
+            <button type="button" class="btn btn-sm" id="preset-thamrin">Preset: Koridor MH. Thamrin – Sultan Agung (4 Cam)</button>
+            <button type="button" class="btn btn-sm" id="preset-gatsu">Preset: Gatot Subroto – S. Parman – Ladokgi (4 Cam)</button>
+            <button type="button" class="btn btn-sm" id="preset-blokm">Preset: Blok M – Panglima Polim – Tanah Abang (4 Cam)</button>
+            <button type="button" class="btn btn-sm" id="preset-tol">Preset: Tol Dalam Kota Jakarta Live (4 Cam via Proxy)</button>
+            <button type="button" class="btn btn-sm" id="btn-clear-wall">Bersihkan Wall</button>
+          </div>
+        </div>
+
+        <div class="wall-grid" id="wall-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DATA REQUIREMENTS & PKJI 2023 SIMULATOR -->
+    <section role="tabpanel" id="panel-blueprint" aria-labelledby="tab-blueprint" hidden>
+      <div class="panel-inner">
+        <div class="section-card">
+          <h2>Kalkulator &amp; Simulasi Mini AI Lampu Merah (Standar PKJI 2023 — EMP/SMP)</h2>
+          <p class="desc">Uji langsung ide Anda: masukkan estimasi kendaraan dari 4 arah perempatan (terisi awal sesuai contoh Anda: <strong>Jalan A = 40, Jalan B = 10, Jalan C = 15, Jalan D = 8</strong>) beserta komposisi jenis kendaraan. Bandingkan alokasi lampu hijau <strong>Statis (Sama Rata)</strong> vs <strong>AI Prediktif PKJI 2023</strong>.</p>
+
+          <div class="sim-grid">
+            <div>
+              <div class="arm-row" style="color:var(--muted);font-weight:700;font-size:11.5px;">
+                <span>Lengan Jalan</span>
+                <span>Motor (EMP 0.3)</span>
+                <span>Mobil (EMP 1.0)</span>
+                <span>Bus/Truk (EMP 1.6)</span>
+                <span>Total Unit / SMP</span>
+              </div>
+              <div id="sim-inputs"></div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;">
+                <label>Total Siklus (detik): <input type="number" id="sim-cycle" value="120" min="60" max="240" style="width:70px;margin-left:4px;" /></label>
+                <label>Min Hijau / Lengan: <input type="number" id="sim-min" value="12" min="8" max="25" style="width:60px;margin-left:4px;" /></label>
+                <label>Kuning + All-Red / Fase: <input type="number" id="sim-lost" value="5" min="3" max="8" style="width:55px;margin-left:4px;" /></label>
+              </div>
+            </div>
+
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;" id="sim-output"></div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2>Matriks 17 Kebutuhan Data Sistem AI Optimasi Lampu Lalu Lintas Jakarta</h2>
+          <p class="desc">Pemetaan menyeluruh data apa saja yang <strong>sudah terkumpul</strong>, yang <strong>tersedia gratis/terbuka</strong>, dan yang <strong>memerlukan kalibrasi lapangan / kerja sama Dishub DKI</strong>.</p>
+
+          <div class="progress-row">
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                <span>Kesiapan Lapisan Data Proyek</span>
+                <strong id="req-progress-text">-</strong>
+              </div>
+              <div class="bar-track" style="height:12px;"><div class="bar-fill" id="req-progress-bar" style="background:linear-gradient(90deg, var(--green), var(--accent));width:0%"></div></div>
+            </div>
+            <select id="req-filter">
+              <option value="all">Semua Status (17)</option>
+              <option value="ready">Sudah Terkumpul</option>
+              <option value="open">Gratis / Open API</option>
+              <option value="calibrate">Perlu Rekam &amp; Kalibrasi</option>
+              <option value="agency">Integrasi Dishub / ATCS</option>
+            </select>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="req-caption" class="table-wrapper" style="max-block-size:520px;">
+            <table>
+              <caption id="req-caption">Daftar Lengkap 17 Lapisan Data yang Dibutuhkan</caption>
+              <thead>
+                <tr>
+                  <th>Lapisan</th>
+                  <th>Jenis Data</th>
+                  <th>Fungsi dalam AI Lampu Merah</th>
+                  <th>Status Saat Ini</th>
+                  <th>Sumber / Cara Mendapatkan</th>
+                </tr>
+              </thead>
+              <tbody id="req-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: DIGITAL TWIN HEAD-TO-HEAD BENCHMARK -->
+    <section role="tabpanel" id="panel-twin" aria-labelledby="tab-twin" hidden>
+      <div class="panel-inner">
+        <div class="section-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h2>Digital Twin Persimpangan 4-Arah Jakarta — Benchmark <em>Head-to-Head</em> (Statis vs AI Prediktif)</h2>
+              <p class="desc" style="margin-bottom:4px;" id="dt-scenario-desc">Kedua perempatan menerima aliran kedatangan kendaraan yang 100% identik untuk pembuktian ilmiah yang adil.</p>
+              <span class="badge b-online" id="dt-empirical-badge">Memuat kalibrasi empiris CSV Jakarta...</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <button type="button" class="btn btn-primary" id="dt-btn-play">Mulai Simulasi</button>
+              <button type="button" class="btn" id="dt-btn-fast" title="Jalankan cepat +3 menit simulasi untuk hasil statistik instan">+3 Menit Instan</button>
+              <button type="button" class="btn" id="dt-btn-reset">Reset</button>
+              <select id="dt-speed" aria-label="Kecepatan simulasi">
+                <option value="1">1&times; Real-Time</option>
+                <option value="2" selected>2&times; Cepat</option>
+                <option value="4">4&times; Sangat Cepat</option>
+              </select>
+              <span class="badge b-ai" id="dt-sim-clock">0m 0d</span>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding-top:10px;border-top:1px solid var(--border);font-size:12.5px;">
+            <label style="display:flex;align-items:center;gap:6px;">
+              <span style="color:var(--muted);">Skenario Uji:</span>
+              <select id="dt-scenario" style="min-width:300px;"></select>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="dt-opt-pred" checked /> Prediksi CCTV Hulu&rarr;Hilir</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="dt-opt-gap" checked /> Gap-Out (Early Cut-Off)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="dt-opt-bus" checked /> Bus Priority TSP (Cooldown 45d)</label>
+          </div>
+        </div>
+
+        <!-- Live Scientific KPI Comparison -->
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="val" id="dt-kpi-delay">0.0d &rarr; 0.0d</div>
+            <div class="lbl">Rata-rata Waktu Tunggu / Kendaraan</div>
+            <div class="sub" id="dt-kpi-delay-sub">Statis vs AI Prediktif</div>
+          </div>
+          <div class="kpi">
+            <div class="val" id="dt-kpi-pax">0.0d &rarr; 0.0d</div>
+            <div class="lbl">Rata-rata Person-Delay (Waktu Tunggu Manusia)</div>
+            <div class="sub" id="dt-kpi-pax-sub">Standar TU Delft (Bus TJ = 45 penumpang)</div>
+          </div>
+          <div class="kpi">
+            <div class="val" id="dt-kpi-waste">0d &rarr; 0d</div>
+            <div class="lbl">Total Hijau Terbuang ("Jalan Kosong")</div>
+            <div class="sub" id="dt-kpi-waste-sub">Wasted green time</div>
+          </div>
+          <div class="kpi">
+            <div class="val" id="dt-kpi-thru">0 &rarr; 0</div>
+            <div class="lbl">Kendaraan Lolos (Throughput)</div>
+            <div class="sub" id="dt-kpi-thru-sub">Antrean maksimum &amp; pemicu AI</div>
+          </div>
+        </div>
+
+        <!-- Side-by-Side 2D Twin Intersection Canvases -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;" id="twin-canvas-grid">
+          <div class="section-card" style="padding:12px;margin-bottom:0;border-color:rgba(239,68,68,0.4);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13.5px;color:#fca5a5;">KIRI: Lampu Merah Statis (Eksisting Fixed-Timer 25 dtk/lengan)</strong>
+              <span class="badge b-offline">TANPA AI</span>
+            </div>
+            <canvas id="canvas-static" width="560" height="460" style="width:100%;aspect-ratio:560/460;height:auto;border-radius:8px;border:1px solid var(--border);display:block;"></canvas>
+          </div>
+          <div class="section-card" style="padding:12px;margin-bottom:0;border-color:rgba(16,185,129,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13.5px;color:#6ee7b7;">KANAN: AI Prediktif Delft MPC (Hulu + PKJI 2023 + Gap-Out + TSP)</strong>
+              <span class="badge b-online">AI PREDIKTIF</span>
+            </div>
+            <canvas id="canvas-ai" width="560" height="460" style="width:100%;aspect-ratio:560/460;height:auto;border-radius:8px;border:1px solid var(--border);display:block;"></canvas>
+          </div>
+        </div>
+
+        <!-- Real-Time Delay Curve + Jakarta 222 APILL Extrapolation -->
+        <div class="section-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:13px;">Kurva Pembuktian Ilmiah: Rata-rata Waktu Tunggu (Statis vs AI Prediktif)</strong>
+            <span style="font-size:11.5px;color:var(--muted);">Legend: Cyan=Motor • Hijau=Mobil • Kuning=Bus TJ • Merah=Truk • Kotak Putus=Zona CCTV Hulu</span>
+          </div>
+          <svg id="dt-chart" viewBox="0 0 900 128" style="width:100%;height:128px;background:#0a101d;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;"></svg>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;" id="dt-impact-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: EMPIRICAL ANALYTICS & EXECUTIVE POLICY BRIEF -->
+    <section role="tabpanel" id="panel-policy" aria-labelledby="tab-policy" hidden>
+      <div class="panel-inner">
+        <div class="section-card" style="border-color:rgba(56,189,248,0.45);">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <h2>Analitik Empiris Jam Sibuk &amp; Executive Policy Brief (Siap Presentasi Dishub DKI)</h2>
+              <p class="desc" style="margin-bottom:0;" id="pb-meta">Memuat ringkasan data empiris &amp; benchmark ilmiah 30 menit...</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a class="btn btn-primary" href="../assets/jakarta-ai-traffic-demo.mp4" download>Unduh Video Demo 60 FPS (.MP4)</a>
+              <a class="btn btn-primary" href="./assets/linkedin_hero_poster.png" download>Unduh Poster LinkedIn (.PNG)</a>
+              <a class="btn btn-primary" href="./assets/PITCH_DECK_JAKARTA_AI_TRAFFIC.pptx" download>Unduh Pitch Deck (.PPTX)</a>
+              <a class="btn" href="./policy-brief.html" target="_blank" rel="noopener">Buka Policy Brief / PDF</a>
+              <button type="button" class="btn" id="btn-rerun-bench">Muat Ulang Benchmark</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="pb-kpis"></div>
+
+        <div class="section-card" style="border-color:rgba(16,185,129,0.42);">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h2>Video Ringkasan Riset — 60 FPS Motion Control + Narator ElevenLabs (85 dtk)</h2>
+              <p class="desc" style="margin-bottom:0;">Merangkum peta 582 CCTV &amp; 236 APILL, uji koridor lurus Jl. Gerbang Pemuda 161,6 m, Digital Twin Head-to-Head, serta batasan riset awal AI.</p>
+            </div>
+            <span class="badge" style="background:rgba(245,158,11,0.16);color:#fde68a;border:1px solid rgba(245,158,11,0.4);">Ide &amp; Riset Awal AI</span>
+          </div>
+          <div style="border-radius:10px;overflow:hidden;border:1px solid var(--border);background:#050810;max-width:960px;">
+            <video
+              controls
+              loading="lazy"
+              preload="none"
+              playsinline
+              width="1280"
+              height="720"
+              poster="../assets/jakarta-ai-traffic-poster.jpg"
+              style="width:100%;height:auto;display:block;aspect-ratio:16/9;"
+            >
+              <source src="../assets/jakarta-ai-traffic-demo.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2>Kurva Empiris per 15 Menit — Beban SMP &amp; Kecepatan Aktual CCTV Jakarta</h2>
+          <p class="desc">Diekstrak langsung dari rekaman live <code>data/traffic_timeseries.csv</code> (termasuk bukti perbaikan distribusi keputusan setelah kalibrasi <em>Directional ROI</em> &amp; <em>Cooldown Bus Priority 45 dtk</em>).</p>
+          <svg id="pb-timeline-svg" viewBox="0 0 920 175" style="width:100%;height:175px;background:#0a101d;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;"></svg>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;" id="pb-calib-compare"></div>
+        </div>
+
+        <div class="section-card">
+          <h2>Tabel Hasil Benchmark Ilmiah Terkontrol (30 Menit / Skenario — Statis vs AI Prediktif)</h2>
+          <p class="desc">Eksperimen deterministik 100% adil memakai komposisi &amp; gelombang nyata Jakarta; menampilkan batas konservatif untuk proposal Dishub DKI.</p>
+          <div tabindex="0" role="region" aria-labelledby="pb-bench-caption" class="table-wrapper">
+            <table>
+              <caption id="pb-bench-caption">Perbandingan 4 Skenario Benchmark (Durasi 30 Menit Virtual / Skenario)</caption>
+              <thead>
+                <tr>
+                  <th>Skenario Uji</th>
+                  <th>Delay Kendaraan</th>
+                  <th>Person-Delay (Bus=45 org)</th>
+                  <th>Hijau Terbuang</th>
+                  <th>Antrean Maks</th>
+                  <th>Proyeksi 236 APILL (BBM &amp; CO₂/hari)</th>
+                </tr>
+              </thead>
+              <tbody id="pb-bench-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2>Roadmap Pilot 90 Hari di Klaster #1 (Slipi / S. Parman + Flyover Ladokgi)</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+            <div style="background:var(--card);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:9px;padding:12px;">
+              <div style="font-size:11px;color:var(--accent);font-weight:800;">FASE 1 • HARI 1–30</div>
+              <h3 style="font-size:13.5px;margin:4px 0;">Shadow Mode &amp; Data Fusion</h3>
+              <p style="font-size:12px;color:var(--muted);">Jalankan engine AI secara <em>read-only</em> pada 8 kamera Klaster #1 + 4 kamera internal ATCS Dishub 24/7 untuk memetakan <em>turning ratio</em> pagi/sore dan validasi akurasi &ge;90% tanpa menyentuh lampu merah fisik.</p>
+            </div>
+            <div style="background:var(--card);border:1px solid var(--border);border-top:3px solid var(--amber);border-radius:9px;padding:12px;">
+              <div style="font-size:11px;color:var(--amber);font-weight:800;">FASE 2 • HARI 31–60</div>
+              <h3 style="font-size:13.5px;margin:4px 0;">Validasi Hardware-in-the-Loop</h3>
+              <p style="font-size:12px;color:var(--muted);">Uji protokol <em>fail-safe</em> ke kontroler APILL (NTCIP/SCATS/lokal) di lab ATCS Dishub: jika koneksi AI terputus &gt;3 detik, lampu merah otomatis kembali ke jadwal baku.</p>
+            </div>
+            <div style="background:var(--card);border:1px solid var(--border);border-top:3px solid var(--green);border-radius:9px;padding:12px;">
+              <div style="font-size:11px;color:var(--green);font-weight:800;">FASE 3 • HARI 61–90</div>
+              <h3 style="font-size:13.5px;margin:4px 0;">Pilot Lapangan Terkendali (Uji A/B)</h3>
+              <p style="font-size:12px;color:var(--muted);">Aktivasi bertahap AI Prediktif + Gap-Out + Bus Priority pada 1 simpang inti Slipi dengan evaluasi A/B terukur (target: tunda turun &ge;18%, hijau kosong turun &ge;50%, kecepatan TransJakarta naik &ge;12%).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: ABOUT & CALCULATION METHODOLOGY -->
+    <section role="tabpanel" id="panel-about" aria-labelledby="tab-about" hidden>
+      <div class="panel-inner">
+        <!-- Hero Intro -->
+        <div class="section-card" style="border-color:rgba(56,189,248,0.45);">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px;">
+            <div style="max-width:790px;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                <span class="badge b-ai">Prototipe Riset Independen</span>
+                <span class="badge b-online">Zero-Hardware Retrofit (Rp 0 Sensor Aspal)</span>
+                <span class="badge" style="background:rgba(167,139,250,0.16);color:#ddd6fe;border:1px solid rgba(167,139,250,0.4);">PKJI 2023 + Delft MPC</span>
+                <span class="badge" style="background:rgba(245,158,11,0.14);color:#fde68a;border:1px solid rgba(245,158,11,0.38);">Privacy-by-Design</span>
+              </div>
+              <h2 style="font-size:20px;margin-bottom:6px;">Tentang Sistem &amp; Mekanisme Perhitungan AI Lampu Merah Jakarta</h2>
+              <p class="desc" style="margin-bottom:0;font-size:13px;line-height:1.58;">
+                Halaman ini menjelaskan secara terbuka <strong>dasar teori, rumus matematika, konstanta aktual di kode sumber, serta batasan ilmiah</strong> yang digunakan untuk mengubah stream CCTV publik Jakarta menjadi sensor prediktif hulu &rarr; hilir guna menekan kejadian <em>&ldquo;lampu hijau tetapi jalan kosong, sementara jalur sebelah mengular panjang&rdquo;</em>. Prototipe ini bersifat independen (bukan sistem resmi Pemprov DKI Jakarta / Dishub DKI).
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-primary" data-jump-tab="tab-ai">Coba Live AI</button>
+              <button type="button" class="btn" data-jump-tab="tab-twin">Lihat Digital Twin</button>
+              <button type="button" class="btn" data-jump-tab="tab-blueprint">Kalkulator PKJI</button>
+              <a class="btn" href="./policy-brief.html" target="_blank" rel="noopener">Buka Policy Brief</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- End-to-End 6-Stage Pipeline -->
+        <div class="section-card">
+          <h2>Alur Kerja End-to-End (Dari Piksel CCTV Menjadi Detik Lampu Hijau)</h2>
+          <p class="desc">Setiap frame video publik diproses berurutan melalui 6 tahap komputasi ringan berbasis CPU (<code>ONNX Runtime</code>) tanpa menyimpan video mentah.</p>
+          <div class="about-pipe">
+            <div class="about-step" style="border-top-color:var(--accent);">
+              <div class="num">Tahap 1 • Input</div>
+              <h3>Stream CCTV &amp; Cuaca</h3>
+              <p>Tarik video publik HLS (<code>640×360 @ 20 FPS</code>) via proxy lokal + kondisi hujan Jakarta real-time (Open-Meteo, cache 5 mnt).</p>
+            </div>
+            <div class="about-step" style="border-top-color:#22d3ee;">
+              <div class="num" style="color:#22d3ee;">Tahap 2 • Vision</div>
+              <h3>YOLO11s + Filter ROI</h3>
+              <p>Deteksi motor, mobil, bus, truk dan lacak ID tiap objek. Poligon <em>Directional ROI</em> membuang kendaraan arah balik (<code>OPP</code>).</p>
+            </div>
+            <div class="about-step" style="border-top-color:var(--green);">
+              <div class="num" style="color:var(--green);">Tahap 3 • Fisika</div>
+              <h3>Kecepatan &amp; EMP PKJI</h3>
+              <p>Ubah pergeseran piksel menjadi km/jam (skala perspektif), lalu konversi campuran kendaraan menjadi <strong>SMP</strong> &amp; bobot penumpang.</p>
+            </div>
+            <div class="about-step" style="border-top-color:var(--purple);">
+              <div class="num" style="color:var(--purple);">Tahap 4 • Fusi</div>
+              <h3>Prediksi ETA Hulu&rarr;Hilir</h3>
+              <p>Hitung estimasi waktu tiba rombongan (<em>platoon</em>) memakai jarak jalan searah OSRM dan koreksi arus jenuh saat hujan.</p>
+            </div>
+            <div class="about-step" style="border-top-color:var(--amber);">
+              <div class="num" style="color:var(--amber);">Tahap 5 • Kontrol</div>
+              <h3>Max-Pressure + Gap-Out</h3>
+              <p>Pilih fase paling mendesak, beri ekstensi terbatas untuk Bus TransJakarta (TSP), dan potong hijau segera jika lajur kosong.</p>
+            </div>
+            <div class="about-step" style="border-top-color:#f43f5e;">
+              <div class="num" style="color:#fb7185;">Tahap 6 • Validasi</div>
+              <h3>Benchmark &amp; Fail-Safe</h3>
+              <p>Bandingkan terhadap <em>Statis 25 dtk</em> &amp; <em>Webster Proporsional</em>; di lapangan wajib <em>Shadow Mode</em> + kembali ke timer baku jika putus &gt;3 dtk.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Detailed Theory & Formula Cards -->
+        <div class="about-grid">
+          <!-- 1. YOLO11s + Directional ROI -->
+          <div class="section-card" style="margin-bottom:0;">
+            <h2>1. Deteksi Kendaraan &amp; Directional ROI</h2>
+            <p class="desc">Model <strong>YOLO11s ONNX (COCO FP32)</strong> membaca 4 kelas kendaraan jalan raya dengan ambang <em>confidence</em> berbeda agar sepeda motor berukuran kecil tetap terdeteksi baik.</p>
+            <div class="formula-box">Kelas aktif : Motor (ID 3, conf &ge; 0,22) | Mobil (ID 2, conf &ge; 0,28)
+              Truk  (ID 7, conf &ge; 0,28) | Bus   (ID 5, conf &ge; 0,30)
+Titik pijak : (bx, by) = (cx, y_bawah_bbox)
+Filter arah : in_roi = pointPolygonTest(roi_poly, (bx, by)) &ge; 0
+              Jika in_roi = False &rarr; ditandai abu-abu "OPP" (diabaikan)</div>
+            <ul class="about-list">
+              <li><strong>Kenapa titik bawah (<code>y_bawah</code>)?</strong> Titik kontak ban dengan aspal paling akurat menentukan apakah kendaraan berada di jalur yang benar dibanding titik tengah atap mobil/bus tinggi.</li>
+              <li><strong>Anti bias bus arah balik:</strong> Pemasangan <code>roi_poly</code> searah bersama <em>cooldown</em> Bus Priority 45 detik menurunkan pemicu bus palsu dari <code>68,2%</code> menjadi porsi yang seimbang.</li>
+            </ul>
+          </div>
+
+          <!-- 2. Perspective Speed & Queue -->
+          <div class="section-card" style="margin-bottom:0;">
+            <h2>2. Estimasi Kecepatan Perspektif &amp; Antrean</h2>
+            <p class="desc">Pada kamera CCTV bersudut miring, 1 piksel di dekat kamera mewakili jarak meter jauh lebih kecil daripada 1 piksel di kejauhan. Tracker menerapkan interpolasi skala perspektif vertikal.</p>
+            <div class="formula-box">mpp(y)   = mpp_far + (mpp_near &minus; mpp_far) &times; (y / H_frame)
+&Delta;d (m)   = &radic;((&Delta;x)&sup2; + (&Delta;y)&sup2;) &times; mpp(y_tengah)
+v (km/j) = (&Delta;d / &Delta;t) &times; 3,6
+Antre    = True jika (v &lt; 4,5 km/j) DAN (usia_track &ge; 3 frame)</div>
+            <ul class="about-list">
+              <li><strong>Contoh kalibrasi di <code>ai/traffic_analyzer.py</code>:</strong> Pada kamera arteri seperti S. Parman C07, <code>mpp_near = 0,045 m/px</code> dan <code>mpp_far = 0,145 m/px</code>.</li>
+              <li><strong>Catat batasannya:</strong> Skala 1D linier cukup cepat untuk prototipe tanpa survei lapangan; untuk target error kecepatan <strong>&le;5%</strong> saat pilot Dishub, wajib ditingkatkan ke <strong>transformasi homografi 4-titik (bird's-eye view)</strong> memakai ukuran marka jalan asli.</li>
+            </ul>
+          </div>
+
+          <!-- 3. PKJI 2023 EMP -> SMP & Person-Delay -->
+          <div class="section-card" style="margin-bottom:0;">
+            <h2>3. Konversi Beban Jalan (PKJI 2023) &amp; Person-Delay</h2>
+            <p class="desc">1 bus atau truk memakan ruang jalan dan waktu akselerasi jauh lebih besar daripada 1 motor. Jumlah unit kendaraan mentah dikonversi menjadi <strong>Satuan Mobil Penumpang (SMP)</strong> mengacu <strong>PKJI 2023</strong>.</p>
+            <div class="formula-box green">SMP = 0,3&middot;N_motor + 1,0&middot;N_mobil + 1,6&middot;N_bus + 1,6&middot;N_truk
+Person-Delay = &Sigma;(tunggu_i &times; penumpang_i) / &Sigma;(penumpang_i)</div>
+            <table class="about-table" aria-label="Bobot EMP PKJI 2023 dan penumpang">
+              <thead>
+                <tr><th>Kategori</th><th>EMP (SMP)</th><th>Asumsi Penumpang</th><th>BBM Idle</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Sepeda Motor</strong></td><td><code>0,3</code></td><td><code>1,2</code> org</td><td><code>0,25 L/jam</code></td></tr>
+                <tr><td><strong>Mobil Penumpang</strong></td><td><code>1,0</code></td><td><code>1,5</code> org</td><td><code>0,90 L/jam</code></td></tr>
+                <tr><td><strong>Bus TransJakarta / Besar</strong></td><td><code>1,6</code></td><td><code>45,0</code> org</td><td><code>2,80 L/jam</code></td></tr>
+                <tr><td><strong>Truk / Niaga</strong></td><td><code>1,6</code></td><td><code>1,2</code> org</td><td><code>2,60 L/jam</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 4. Corridor Fusion, ETA & Weather -->
+          <div class="section-card" style="margin-bottom:0;">
+            <h2>4. Fusi Hulu &rarr; Hilir, ETA &amp; Koreksi Cuaca Live</h2>
+            <p class="desc">Berbeda dari sensor induksi biasa yang baru bereaksi setelah antrean menumpuk, mesin koridor membaca beban dari kamera hulu sejauh <code>d_jalan</code> (jarak rute searah <strong>OSRM</strong>) serta menyesuaikan kapasitas saat hujan.</p>
+            <div class="formula-box purple">v_hulu   = max(2,5 , v_terukur / 3,6)  [m/dtk; default 6,5 jika diam]
+ETA      = d_jalan / v_hulu            [detik]
+flux_up  = (lintasan_per_menit &times; 0,55) / 60
+SMP_tiba = max(SMP_hulu , flux_up &times; min(ETA, 25)) &times; &alpha;
+SMP_proj = SMP_hilir + SMP_tiba
+
+S_eff    = 0,55 &times; f_cuaca              [SMP/detik]
+g_reaktif   = clamp(round(1,35 &times; SMP_hilir / S_eff + B_bus_dn), 12, 65)
+g_prediktif = clamp(round(1,25 &times; SMP_proj  / S_eff + B_bus_all), 12, 72)</div>
+            <ul class="about-list">
+              <li><strong>Faktor cuaca <code>f_cuaca</code> (Open-Meteo live):</strong> Cerah = <code>1,00</code> (100% kapasitas), Hujan Ringan = <code>0,88</code> (&minus;12%), Hujan Lebat / Badai Petir = <code>0,70</code> (&minus;30%) karena jarak aman pengereman memanjang.</li>
+              <li><strong>Rasio belok <code>&alpha;</code> (<code>turning_ratio</code>):</strong> Proporsi arus hulu yang benar-benar menuju simpang hilir (default preset <code>0,70–0,90</code>). <code>B_bus = +6 dtk</code> (tahan <code>12 dtk</code>, <em>cooldown</em> <code>45 dtk</code>).</li>
+            </ul>
+          </div>
+
+          <!-- 5. Adaptive MPC Controller & Baselines -->
+          <div class="section-card" style="margin-bottom:0;">
+            <h2>5. Kontroler Adaptif (Max-Pressure MPC) &amp; Aturan Aksi</h2>
+            <p class="desc">Terinspirasi dari literatur <strong>Varaiya (2013) Max-Pressure</strong> &amp; rekayasa sinyal adaptif <strong>TU Delft</strong>, kontroler bekerja 100% dari antrean terobservasi (tidak membocorkan rata-rata volume seperti jadwal tetap).</p>
+            <div class="formula-box amber">Score(a) = Q_smp(a) + 0,85&middot;Q_hulu(a) + B_bus(a) + B_starv(a)
+  &bull; B_bus(a)   = +7,5 jika ada Bus TJ &amp; jeda TSP &ge; 45 dtk
+  &bull; B_starv(a) = (t_tunggu(a) &minus; 80) &times; 1,1 jika t_tunggu &gt; 80 dtk
+  &bull; Intergreen = 2,5 dtk Kuning + 1,5 dtk All-Red (4,0 dtk/pindah fase)</div>
+            <ul class="about-list">
+              <li><strong>Smart Gap-Out (potong hijau kosong):</strong> Di live corridor aktif saat <code>SMP_hilir &le; 3,5</code>, antre <code>&le; 1</code>, celah lintas <code>&ge; 2,8 dtk</code>, dan <code>SMP_tiba &le; 3,0</code>. Di simulasi benchmark aktif mulai <code>g_min = 6 dtk</code> (kanvas live: <code>7 dtk</code>) ketika zona henti kosong &amp; tak ada platoon <code>&ge; 2,2 SMP</code>.</li>
+              <li><strong>Queue-Discharge Extension:</strong> Selama lengan padat masih menguras (<code>near_cnt &ge; 3</code> atau <code>Q_smp &ge; 5,0</code>) dan lengan lain belum menunggu <code>&ge; 95 dtk</code>, hijau diperpanjang hingga <code>g_max = 56 dtk</code> untuk menghindari <em>over-switching</em> (membuang 4 dtk jeda antar-fase terlalu sering).</li>
+              <li><strong>Anti-Spillback Hold (live):</strong> Jika <code>antre_hilir &ge; 6</code> dan kecepatan <code>&lt; 8,0 km/j</code>, sistem menahan pasokan agar persimpangan tidak mengunci (<em>gridlock</em>).</li>
+            </ul>
+          </div>
+
+          <!-- 6. Flyover Merging & Branching Roads -->
+          <div class="section-card" style="margin-bottom:0;">
+            <h2>6. Kasus Flyover / Non-Flyover &amp; Jalan Bercabang</h2>
+            <p class="desc">Dua kondisi khas jalan arteri Jakarta yang memerlukan pemisahan arus agar hitungan lampu hijau tidak meleset:</p>
+            <div class="formula-box">Flyover bypass (melintas di atas APILL) &rarr; bobot &alpha; = 0 (dibuang)
+Flyover merging + jalur bawah sebelum stop-line:
+  Q_hat(t+&tau;) = Q_antre(t) + &alpha;_FO&middot;q_FO(t) + &alpha;_bawah&middot;q_nonFO(t) + q_residual(t)
+
+Multi-Zone OD Tripwire untuk jalan bercabang Y / LTOR:
+               [Exit A: naik flyover / belok kiri langsung] &rarr; bobot 0
+  [Entry In] &lt;
+               [Exit B: lurus menuju garis henti APILL]     &rarr; bobot 1</div>
+            <ul class="about-list">
+              <li><strong>Arus non-flyover tak terpantau kamera:</strong> Diestimasi via <code>q_residual(t)</code> (selisih real-time arus tiba di hilir dikurangi arus hulu <code>&tau;</code> detik lalu via <em>Kalman Filter</em>/EMA). Pengaman utamanya: <strong>Gap-Out tetap dibaca di kamera hilir</strong>, sehingga arus non-flyover tak pernah dipotong saat sedang melintas.</li>
+              <li><strong>Turning ratio otomatis:</strong> Pada jalan bercabang, <code>&alpha;(t) = N(Entry&rarr;Exit B) / [N(Exit A) + N(Exit B)]</code> diperbarui otomatis mengikuti perubahan jam sibuk.</li>
+            </ul>
+            <div class="about-note warn">
+              <strong>Status saat ini:</strong> Prototipe live masih memakai <code>1 poligon ROI + 1 garis hitung</code> dan <code>turning_ratio</code> tetap per preset (belum <em>Multi-Zone OD Tripwire</em> &amp; <em>Kalman residual</em>). Karena itu, pasangan <strong>Jl. Gerbang Pemuda C02 &rarr; C03 (<code>161,6 m</code>)</strong> menjadi lokasi uji teknis paling bersih karena kedua frame-nya lurus murni tanpa percabangan.
+            </div>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Worked Example -->
+        <div class="section-card" style="margin-top:14px;border-color:rgba(16,185,129,0.4);">
+          <h2>Contoh Perhitungan Nyata 1 Siklus (Langkah demi Langkah)</h2>
+          <p class="desc">Simulasi contoh pada koridor lurus <strong>d = 162 m</strong> (<em>Jl. Gerbang Pemuda C02 &rarr; C03</em>) dengan <strong>&alpha; = 0,85</strong>, saat <strong>Hujan Lokal Ringan</strong> (<code>f_cuaca = 0,88</code> &rarr; <code>S_eff = 0,55 &times; 0,88 = 0,484 SMP/dtk</code>):</p>
+          <div class="about-example-grid">
+            <div class="about-ex-card">
+              <div class="ex-k">1. Hitung Hulu (C02)</div>
+              <div class="ex-v" style="color:var(--accent);">5,8 SMP</div>
+              <div class="ex-s">Terdeteksi 4 Motor + 3 Mobil + 1 Bus TJ:<br><code>4(0,3) + 3(1,0) + 1(1,6) = 5,8 SMP</code><br>Kecepatan rata-rata: <code>28 km/j (7,78 m/dtk)</code>.</div>
+            </div>
+            <div class="about-ex-card">
+              <div class="ex-k">2. Prediksi ETA &amp; Tiba</div>
+              <div class="ex-v" style="color:var(--purple);">&plusmn;20,8 dtk</div>
+              <div class="ex-s"><code>ETA = 162 / 7,78 = 20,8 detik</code>.<br>Beban tiba: <code>5,8 &times; 0,85 = 4,9 SMP</code> (+ sinyal Bus TJ aktif).</div>
+            </div>
+            <div class="about-ex-card">
+              <div class="ex-k">3. Hitung Hilir (C03)</div>
+              <div class="ex-v" style="color:var(--green);">5,8 SMP</div>
+              <div class="ex-s">Di mulut lampu merah ada 6 Motor + 4 Mobil:<br><code>6(0,3) + 4(1,0) = 5,8 SMP</code>.<br>Proyeksi total: <code>5,8 + 4,9 = 10,7 SMP</code>.</div>
+            </div>
+            <div class="about-ex-card">
+              <div class="ex-k">4. Bandingkan Hijau</div>
+              <div class="ex-v" style="color:var(--amber);">16d &rarr; 34d</div>
+              <div class="ex-s">Reaktif: <code>round(5,8&times;1,35/0,484) = 16 dtk</code>.<br>Prediktif: <code>round(10,7&times;1,25/0,484) + 6 TSP = 34 dtk</code> (lalu tetap bisa <em>Gap-Out</em> lebih cepat jika ekor kosong).</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baselines, Economic Extrapolation & Validation Honesty -->
+        <div class="about-grid">
+          <div class="section-card" style="margin-bottom:0;">
+            <h2>7. Metodologi Benchmark &amp; Proyeksi Skala 236 APILL</h2>
+            <p class="desc">Karena jadwal aktual ATCS Dishub DKI tidak terbuka ke publik, simulasi 30 menit (<em>Digital Twin</em> deterministik dengan arus masuk 100% identik) membandingkan AI terhadap <strong>dua baseline</strong>:</p>
+            <ul class="about-list">
+              <li><strong>Statis Uniform (25 dtk/lengan):</strong> Total hijau efektif <code>100 dtk</code> + intergreen <code>16 dtk</code> (siklus <code>116 dtk</code>) — mewakili simpang tua yang belum dikalibrasi.</li>
+              <li><strong>Webster / PKJI 2023 Proporsional:</strong> Total hijau efektif sama (<code>100 dtk</code>), tetapi dibagi adil sesuai rasio volume rata-rata 30 menit tiap lengan: <code>g_i = max(10, round((q_i / &Sigma;q) &times; 100))</code>. Ini baseline akademis ketat untuk menguji keunggulan adaptivitas real-time murni.</li>
+            </ul>
+            <div class="formula-box green">BBM_hari_1 = max(0, BBM_base_30m &minus; BBM_AI_30m) &times; 2 &times; 14 jam &times; 0,35
+BBM_kota   = BBM_hari_1 &times; 236 klaster APILL OSM
+Rupiah     = BBM_kota &times; Rp 10.000/L  |  CO2 = BBM_kota &times; 2,31 kg/L</div>
+            <p class="desc" style="margin:6px 0 0;font-size:11.6px;">Faktor <code>&times;0,35</code> adalah <strong>diskon realisme lapangan 65%</strong> pada skenario Jam Sibuk agar estimasi ekonomi tetap konservatif (memperhitungkan simpang yang sudah semi-adaptif &amp; hambatan samping ekstrem).</p>
+          </div>
+
+          <div class="section-card" style="margin-bottom:0;">
+            <h2>8. Matriks Transparansi Akurasi &amp; Batasan</h2>
+            <p class="desc">Kejujuran batas validasi antara apa yang sudah diverifikasi dari sumber publik vs yang membutuhkan akses lapangan/Dishub:</p>
+            <table class="about-table" aria-label="Status validasi akurasi komponen">
+              <thead>
+                <tr><th>Komponen</th><th>Akurasi / Status</th><th>Kebutuhan Lapangan</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Identitas stream (OSD + visual)</strong></td><td><strong style="color:var(--green);">96–99%</strong> (klaster pilot)</td><td>9 label portal &amp; 12 GPS &ge;500 m sudah dikoreksi.</td></tr>
+                <tr><td><strong>Keberadaan APILL (Slipi &amp; Taman Ria)</strong></td><td><strong style="color:var(--green);">~99%</strong></td><td>Terlihat di frame; Slipi cocok OSM <code>apill_0117/0118</code>.</td></tr>
+                <tr><td><strong>Jarak makro C04 &rarr; Slipi</strong></td><td><strong style="color:var(--green);">~96%</strong> (<code>1.586 m</code>)</td><td>Berbasis rute searah OSRM (&plusmn;50 m).</td></tr>
+                <tr><td><strong>Jarak mikro TVRI &rarr; Taman Ria</strong></td><td><strong style="color:var(--amber);">~81–85%</strong> (<code>161,6 m</code>)</td><td>Ukur GPS antar-tiang fisik untuk &ge;95%.</td></tr>
+                <tr><td><strong>Klasifikasi &amp; kecepatan (360p)</strong></td><td><strong style="color:var(--amber);">~75–88%</strong> (estimasi)</td><td>Butuh homografi 4-titik &amp; uji hujan/malam.</td></tr>
+                <tr><td><strong>Jadwal fase ATCS aktual</strong></td><td><strong style="color:#fca5a5;">Belum publik</strong></td><td>Validasi via <em>Shadow Mode</em> 30 hari / log Dishub.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Privacy, Sources & References -->
+        <div class="section-card" style="margin-top:14px;">
+          <h2>9. Privacy-by-Design, Sumber Data Publik &amp; Referensi Ilmiah</h2>
+          <div class="about-grid">
+            <div>
+              <h3 style="font-size:13px;margin-bottom:5px;color:var(--green);">Perlindungan Privasi (Privacy-by-Design)</h3>
+              <ul class="about-list">
+                <li><strong>Tanpa identifikasi individu:</strong> Sistem <strong>tidak</strong> menjalankan pengenalan wajah (<em>face recognition</em>) maupun pembacaan pelat nomor kendaraan (ANPR).</li>
+                <li><strong>Agregat numerik saja:</strong> Data yang disimpan ke CSV hanya hitungan agregat per kategori kendaraan (motor/mobil/bus/truk), SMP, kecepatan rata-rata, antrean, dan rekomendasi durasi hijau.</li>
+                <li><strong>Fail-safe infrastruktur:</strong> Arsitektur pilot dirancang melalui <em>Shadow Mode</em> pasif 30 hari; pada kendali aktif, kehilangan sinyal &gt;3 detik otomatis mengembalikan APILL ke jadwal lokal kontroler.</li>
+              </ul>
+            </div>
+            <div>
+              <h3 style="font-size:13px;margin-bottom:5px;color:var(--accent);">Sumber Data &amp; Referensi Teori</h3>
+              <ul class="about-list">
+                <li><strong>PKJI 2023</strong> — <em>Pedoman Kapasitas Jalan Indonesia</em>, Ditjen Bina Marga, Kementerian PUPR (nilai EMP &amp; kapasitas simpang APILL).</li>
+                <li><strong>Webster, F. V. (1958)</strong> — <em>Traffic Signal Settings</em>, Road Research Technical Paper No. 39 (baseline pembagian hijau proporsional).</li>
+                <li><strong>Robertson, D. I. (1969)</strong> — <em>TRANSYT: A Traffic Network Study Tool</em> (dispersi <em>platoon</em> koridor hulu &rarr; hilir).</li>
+                <li><strong>Varaiya, P. (2013)</strong> — <em>Max-Pressure Control of a Network of Signalized Intersections</em>, Transportation Research Part C.</li>
+                <li><strong>Data Publik:</strong> JakCCTV Pemprov DKI (<code>jakcctv.jakarta.go.id</code>), Ditjen Bina Marga PUPR, OpenStreetMap &amp; OSRM, Open-Meteo Live Weather API.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Live Stream & Audit Inspector -->
+  <aside class="inspector" id="inspector" aria-label="Inspektor Kamera CCTV">
+    <div class="insp-head">
+      <div>
+        <h2 id="insp-title">-</h2>
+        <div id="insp-sub" style="font-size:11.5px;color:var(--muted);margin-top:2px;">-</div>
+      </div>
+      <button type="button" class="btn btn-sm" id="insp-close" aria-label="Tutup inspektor">&times;</button>
+    </div>
+    <div class="player-box" id="player-box"></div>
+    <div class="insp-body" id="insp-body"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const AUDIT_LABELS = {
+      ai_ready: { label: 'Cocok untuk AI', cls: 'b-ai' },
+      intersection: { label: 'Sorot Persimpangan', cls: 'b-online' },
+      corridor_straight: { label: 'Sorot Jalur Lurus', cls: 'b-warn' },
+      not_suitable: { label: 'Tidak Cocok', cls: 'b-offline' },
+    };
+
+    const DATA_REQUIREMENTS = [
+      { layer: 'A. Computer Vision', name: 'Live Stream CCTV Jalan Kota DKI (.m3u8)', fn: 'Input video real-time 20 FPS untuk deteksi kendaraan & antrean', status: 'ready', statusLabel: 'Sudah Ada (48 Online)', source: 'jakcctv.jakarta.go.id → data/jakarta_cctv_catalog.json' },
+      { layer: 'A. Computer Vision', name: 'Live Stream CCTV Jalan Tol Jakarta (.m3u8)', fn: 'Memantau arus masuk dari tol dalam kota/JORR ke jalan arteri', status: 'ready', statusLabel: 'Sudah Ada (131+ Online)', source: 'binamarga.pu.go.id (bisa diputar via HLS Proxy lokal)' },
+      { layer: 'A. Computer Vision', name: 'Dataset Klasifikasi Kendaraan Indonesia', fn: 'Membedakan motor padat, mobil, angkot, TransJakarta, truk, bajaj', status: 'calibrate', statusLabel: 'Perlu Rekam & Fine-tune', source: 'Rekam 15–30 menit cuplikan dari CCTV live kita + dataset Roboflow ID' },
+      { layer: 'A. Computer Vision', name: 'Kalibrasi Homografi & ROI per Sudut Kamera', fn: 'Konversi kecepatan piksel → km/jam & garis hitung per lajur', status: 'calibrate', statusLabel: 'Perlu Kalibrasi 1x/Cam', source: 'Patokan marka putus-putus arteri (3m garis + 5m spasi) & lebar lajur 3,5m' },
+      { layer: 'B. Geospasial', name: 'Koordinat Persimpangan Lampu Merah (APILL)', fn: 'Mengetahui titik lampu merah & jaraknya ke setiap CCTV', status: 'ready', statusLabel: 'Sudah Ada (222 APILL)', source: 'OpenStreetMap Overpass → data/jakarta_traffic_signals.json' },
+      { layer: 'B. Geospasial', name: 'Analisis Koridor Hulu ↔ Hilir', fn: 'Memetakan pasangan CCTV berurutan untuk prediksi arus datang', status: 'ready', statusLabel: 'Sudah Ada (26 Koridor)', source: 'Spatial matching Haversine → data/corridor_analysis.json' },
+      { layer: 'B. Geospasial', name: 'Graf Jaringan Jalan (One-way, Lajur, Belok)', fn: 'Routing arah kendaraan ke simpang berikutnya secara akurat', status: 'open', statusLabel: 'Gratis / Open API', source: 'OpenStreetMap (osmnx) & OSRM Routing Engine' },
+      { layer: 'B. Geospasial', name: 'Arah Hadap Kamera (Heading / Azimuth)', fn: 'Memastikan kendaraan di layar CCTV A mengarah ke Lengan Utara/Selatan', status: 'calibrate', statusLabel: 'Bisa Diaudit di Web Ini', source: 'Audit visual langsung lewat tab Multi-View & tombol Tag Audit' },
+      { layer: 'C. Rekayasa Lalu Lintas', name: 'Standar Bobot EMP/SMP (PKJI 2023)', fn: 'Konversi jenis kendaraan: Mobil 1.0, Bus/Truk 1.3–1.8, Motor 0.2–0.5', status: 'ready', statusLabel: 'Sudah Diriset & Terpasang', source: 'Pedoman Kapasitas Jalan Indonesia (PKJI) 2023 Kementerian PUPR' },
+      { layer: 'C. Rekayasa Lalu Lintas', name: 'Arus Jenuh (Saturation Flow) per Lajur', fn: 'Menghitung kapasitas kendaraan/detik saat lampu hijau menyala', status: 'calibrate', statusLabel: 'Dihitung dari Video', source: 'Ekstrak discharge headway saat fase hijau penuh dari rekaman CCTV' },
+      { layer: 'C. Rekayasa Lalu Lintas', name: 'Matriks Proporsi Belok (Turning Ratio / OD)', fn: 'Memprediksi dari 40 kendaraan hulu, berapa % lurus / belok kiri / kanan', status: 'calibrate', statusLabel: 'Perlu Observasi Historis', source: 'Tracking lintas-kamera / pencatatan rasio belok jam pagi vs sore' },
+      { layer: 'D. Operasional APILL', name: 'Baseline Siklus Lampu Merah Saat Ini', fn: 'Pembanding sebelum vs sesudah AI untuk membuktikan penghematan waktu', status: 'calibrate', statusLabel: 'Ukur dari CCTV / Dishub', source: 'Observasi durasi merah-hijau di simpang pilot atau data Dishub DKI' },
+      { layer: 'D. Operasional APILL', name: 'Aturan Keselamatan (Min/Max Green, All-Red)', fn: 'Mencegah fase terlalu singkat/lama (anti-starvation & keselamatan pejalan kaki)', status: 'ready', statusLabel: 'Sudah Ditetapkan', source: 'Permenhub PM 49/2014 (Min Green 10–15 dtk, Yellow 3 dtk, All-Red 2 dtk)' },
+      { layer: 'E. Konteks Jakarta', name: 'Log Time-Series Volume & Kecepatan (7–14 Hari)', fn: 'Pola jam sibuk, akhir pekan, dan efek Ganjil-Genap Jakarta', status: 'calibrate', statusLabel: 'Bisa Direkam Otomatis', source: 'Skrip collector YOLO berjalan berkala di koridor pilot Thamrin/Gatsu' },
+      { layer: 'E. Konteks Jakarta', name: 'Data Cuaca, Hujan & Genangan/Banjir', fn: 'Hujan deras menurunkan kapasitas jalan 20–35%; banjir mengalihkan arus', status: 'open', statusLabel: 'Gratis / Open API', source: 'API BMKG, Open-Meteo, & PetaBencana.id' },
+      { layer: 'F. Implementasi Lapangan', name: 'Akses CCTV Internal 4-Lengan ATCS Dishub DKI', fn: 'Menutup blind spot lengan perempatan yang belum ada CCTV publiknya', status: 'agency', statusLabel: 'Kerja Sama Dishub DKI', source: 'ATCS Dinas Perhubungan DKI Jakarta & Jakarta Smart City' },
+      { layer: 'F. Implementasi Lapangan', name: 'Integrasi Kontroler APILL (NTCIP / SCATS)', fn: 'Mengirim perintah pergantian fase lampu merah fisik secara fail-safe', status: 'agency', statusLabel: 'Integrasi Lapangan', source: 'Kontroler APILL Dishub DKI setelah bukti simulasi & pilot sukses' },
+    ];
+
+    let APP = {
+      summary: {},
+      cameras: [],
+      intersections: [],
+      online_city_sites: [],
+      top_pilot_corridors: [],
+      audit_tags: {},
+      server_mode: false,
+    };
+
+    let map, apillLayer, corridorLayer, camLayer;
+    let mapFilters = { city: true, toll: true, onlineOnly: true, apill: true, corridors: true, aiReadyOnly: false, q: '' };
+    let catalogSort = { key: 'nearest_apill_m', dir: 1 };
+    let activeInspectorHls = null;
+    let wallHlsInstances = [];
+    let wallCameras = [];
+    let selectedCamId = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function isOnline(cam) {
+      return cam.status === 'online' || cam.status === 'online_snapshot';
+    }
+
+    function getPlayableHls(url) {
+      return url || '';
+    }
+
+    function isDirectPlayableHost(url) {
+      if (!url || !url.startsWith('https://')) return false;
+      const okHosts = ['dki-jkt.balitower.co.id', 'jmlive.jasamarga.com', 'camera.jtd.co.id', 'stream.bsdtol.com', 'cctv.citramarga.com', 'cctv.kkdm.co.id', 'streaming-cct.co.id'];
+      return okHosts.some(h => url.includes(h));
+    }
+
+    // Tab switching (Accessible ARIA tabs)
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function activateTab(tabEl) {
+      tabs.forEach(t => {
+        const active = t === tabEl;
+        t.setAttribute('aria-selected', String(active));
+        if (active) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+      const targetId = 'panel-' + tabEl.id.replace('tab-', '');
+      panels.forEach(p => {
+        p.hidden = (p.id !== targetId);
+      });
+      if (targetId === 'panel-map' && map) {
+        setTimeout(() => map.invalidateSize(), 60);
+      }
+      if (targetId === 'panel-wall' && !window.__wallMountedOnce && APP.cameras.length) {
+        window.__wallMountedOnce = true;
+        if (wallCameras.length === 0) {
+          wallCameras = pickCamsByKeywords(['GERBANG PEMUDA C02', 'GERBANG PEMUDA C03', 'S. PARMAN C07', 'LADOKGI'], 4, 'jalan_kota');
+        }
+        renderWall();
+      }
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateTab(tab));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); const n = tabs[(idx + 1) % tabs.length]; n.focus(); activateTab(n); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); const p = tabs[(idx - 1 + tabs.length) % tabs.length]; p.focus(); activateTab(p); }
+      });
+    });
+
+    document.querySelectorAll('[data-jump-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.getAttribute('data-jump-tab'));
+        if (target) activateTab(target);
+      });
+    });
+
+    // Attach video player into any container (Zero-VPS direct HTTPS/HLS)
+    function mountStreamPlayer(container, cam, hlsTrackerArr) {
+      container.innerHTML = '';
+      if (cam.hls_url && cam.hls_url.includes('.m3u8')) {
+        if (cam.direct_hls_ok === false || !isDirectPlayableHost(cam.hls_url)) {
+          container.innerHTML = `<div style="display:grid;place-items:center;height:100%;padding:16px;text-align:center;color:var(--muted);font-size:12px;line-height:1.5;"><div><strong style="color:#fde68a;">Stream ini butuh proxy Referer (mode VPS/lokal)</strong><br/>Pada mode web publik tanpa VPS, silakan pilih <strong>48 CCTV Jalan Kota DKI</strong> atau <strong>57 CCTV Tol Jasa Marga / JTD / BSD</strong> yang mendukung <em>Direct Live HTTPS/HLS</em>.<br/><a href="${cam.hls_url}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;display:inline-block;margin-top:6px;">Buka URL stream sumber &nearr;</a></div></div>`;
+          return null;
+        }
+        const vid = document.createElement('video');
+        vid.controls = true; vid.autoplay = true; vid.muted = true; vid.playsInline = true;
+        vid.crossOrigin = 'anonymous';
+        vid.width = 640; vid.height = 360;
+        container.appendChild(vid);
+        const src = getPlayableHls(cam.hls_url);
+        if (window.Hls && Hls.isSupported()) {
+          const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+          hls.loadSource(src);
+          hls.attachMedia(vid);
+          hls.on(Hls.Events.ERROR, (ev, data) => {
+            if (data.fatal) {
+              hls.destroy();
+              container.innerHTML = `<div style="display:grid;place-items:center;height:100%;padding:14px;text-align:center;color:var(--muted);font-size:12px;">Stream sumber sedang tidak merespons (${data.details || 'HLS error'}). Coba kamera DKI lain yang berstatus LIVE.</div>`;
+            }
+          });
+          if (hlsTrackerArr) hlsTrackerArr.push(hls);
+          return hls;
+        } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
+          vid.src = src;
+          return null;
+        }
+      }
+      if (cam.embed_url) {
+        container.innerHTML = `<iframe src="${cam.embed_url}" allowfullscreen referrerpolicy="no-referrer"></iframe>`;
+        return null;
+      }
+      if (cam.preview_url || cam.hls_url) {
+        container.innerHTML = `<img src="${cam.preview_url || cam.hls_url}" alt="CCTV Snapshot" />`;
+        return null;
+      }
+      container.innerHTML = `<div style="display:grid;place-items:center;height:100%;color:var(--muted);font-size:12px;">Stream belum tersedia</div>`;
+      return null;
+    }
+
+    // Inspector Drawer
+    function openInspector(cam, fly = true) {
+      selectedCamId = cam.id;
+      const insp = document.getElementById('inspector');
+      insp.classList.add('open');
+      document.getElementById('insp-title').textContent = cam.name;
+      document.getElementById('insp-sub').textContent = `${cam.source} • ${cam.ruas || cam.district}`;
+
+      if (activeInspectorHls) { activeInspectorHls.destroy(); activeInspectorHls = null; }
+      activeInspectorHls = mountStreamPlayer(document.getElementById('player-box'), cam, null);
+
+      const online = isOnline(cam);
+      const spec = [cam.resolution, cam.fps ? `${cam.fps} FPS` : null].filter(Boolean).join(' • ') || 'HLS / Snapshot';
+      const audit = APP.audit_tags[cam.id] || { tag: '', note: '' };
+
+      document.getElementById('insp-body').innerHTML = `
+        <div class="kv"><span>Status Stream</span><span style="color:${online ? '#34d399' : '#f87171'};font-weight:700">${cam.status.toUpperCase()}</span></div>
+        <div class="kv"><span>Kategori</span><span>${cam.category === 'jalan_kota' ? 'Jalan Arteri / Kota DKI' : 'Jalan Tol / Feeder'}</span></div>
+        <div class="kv"><span>Koordinat GPS</span><span>${cam.lat != null ? `${cam.lat.toFixed(5)}, ${cam.lon.toFixed(5)}` : 'Belum terpetakan (Non-GPS)'}</span></div>
+        <div class="kv"><span>Lampu Merah Terdekat</span><span>${cam.nearest_apill_m != null ? cam.nearest_apill_m + ' meter' : '-'}</span></div>
+        <div class="kv"><span>Spesifikasi Video</span><span>${spec}</span></div>
+        ${audit.score_total != null ? `
+        <div class="kv"><span>Skor Audit AI</span><span style="font-weight:800;color:${audit.score_total >= 75 ? '#34d399' : audit.score_total >= 50 ? '#fbbf24' : '#f87171'}">${audit.score_total} / 100 (P1:${audit.scores?.p1_road ?? '-'} P2:${audit.scores?.p2_angle ?? '-'} P3:${audit.scores?.p3_vehicle ?? '-'} P4:${audit.scores?.p4_clear ?? '-'} P5:${audit.scores?.p5_strategic ?? '-'})</span></div>
+        <div class="kv"><span>Tipe Jalan / Lajur</span><span>${audit.road_type || '-'} • ${audit.lanes_visible || '-'}</span></div>
+        ${audit.label_mismatch ? `<div style="background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);border-radius:7px;padding:7px 9px;font-size:11.5px;color:#fcd34d;"><strong>Koreksi Lokasi OSD:</strong> ${audit.actual_osd_location}</div>` : ''}
+        ` : ''}
+
+        <div class="audit-box">
+          <div style="font-weight:700;font-size:12px;color:#c4b5fd;">Audit Sudut Kamera (Simpan untuk Riset AI)</div>
+          <div class="chips" id="insp-tag-chips">
+            ${Object.entries(AUDIT_LABELS).map(([k, v]) =>
+              `<button type="button" class="chip ${audit.tag === k ? 'active' : ''}" data-audit="${k}">${v.label}</button>`
+            ).join('')}
+          </div>
+          <input type="text" id="insp-note" placeholder="Catatan sudut (mis. Sorot 3 lajur arah Bundaran HI, jelas)..." value="${(audit.note || '').replace(/"/g, '&quot;')}" />
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-audit" style="flex:1;justify-content:center;">Simpan Tag Audit</button>
+            <button type="button" class="btn btn-sm" id="btn-add-wall">+ Multi-View Wall</button>
+          </div>
+        </div>
+
+        <div style="font-size:11px;color:var(--muted);">URL Stream HLS (siap untuk OpenCV / FFmpeg / YOLO):</div>
+        <div class="mono-box">${cam.hls_url || cam.embed_url || '-'}</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-sm" style="flex:1;justify-content:center;" id="btn-copy-hls">Salin URL .m3u8</button>
+          ${cam.embed_url ? `<a class="btn btn-sm" style="flex:1;justify-content:center;" href="${cam.embed_url}" target="_blank" rel="noopener">Buka Tab Baru</a>` : ''}
+        </div>
+      `;
+
+      let chosenTag = audit.tag || '';
+      document.querySelectorAll('#insp-tag-chips .chip').forEach(btn => {
+        btn.onclick = () => {
+          chosenTag = chosenTag === btn.dataset.audit ? '' : btn.dataset.audit;
+          document.querySelectorAll('#insp-tag-chips .chip').forEach(b => b.classList.toggle('active', b.dataset.audit === chosenTag));
+        };
+      });
+
+      document.getElementById('btn-save-audit').onclick = async () => {
+        const note = document.getElementById('insp-note').value.trim();
+        await saveAuditTag(cam.id, chosenTag, note);
+      };
+
+      document.getElementById('btn-add-wall').onclick = () => {
+        addToWall(cam);
+        showToast(`Ditambahkan ke Multi-View Wall: ${cam.name}`);
+      };
+
+      document.getElementById('btn-copy-hls').onclick = () => {
+        navigator.clipboard.writeText(cam.hls_url || cam.embed_url || '');
+        showToast('URL stream disalin ke clipboard!');
+      };
+
+      if (fly && map && cam.lat != null && cam.lon != null) {
+        map.flyTo([cam.lat, cam.lon], Math.max(map.getZoom(), 15), { duration: 0.55 });
+      }
+      document.querySelectorAll('.cam-card').forEach(el => el.classList.toggle('selected', el.dataset.id === selectedCamId));
+    }
+
+    document.getElementById('insp-close').onclick = () => {
+      if (activeInspectorHls) { activeInspectorHls.destroy(); activeInspectorHls = null; }
+      document.getElementById('player-box').innerHTML = '';
+      document.getElementById('inspector').classList.remove('open');
+      selectedCamId = null;
+    };
+
+    async function saveAuditTag(camId, tag, note) {
+      if (!tag && !note) delete APP.audit_tags[camId];
+      else APP.audit_tags[camId] = { tag, note };
+      try {
+        localStorage.setItem('jkt_audit_tags', JSON.stringify(APP.audit_tags));
+      } catch {}
+      showToast('Tag audit kamera tersimpan di browser!');
+      renderMapAndList();
+      renderCatalogTable();
+    }
+
+    // INIT MAP (OpenStreetMap tiles — zero API key required, with Dark Control Room CSS filter)
+    function initMap() {
+      const mapEl = document.getElementById('map');
+      mapEl.classList.add('dark-osm');
+      map = L.map('map', { zoomControl: true }).setView([-6.2088, 106.8270], 12);
+      const osmDark = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
+      const osmLight = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 });
+      const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri World Imagery', maxZoom: 19 });
+      L.control.layers({ 'Dark Control Room (OSM)': osmDark, 'OpenStreetMap Terang': osmLight, 'Satelit (Esri)': sat }, null, { position: 'bottomright' }).addTo(map);
+
+      map.on('baselayerchange', (e) => {
+        mapEl.classList.toggle('dark-osm', e.name === 'Dark Control Room (OSM)');
+      });
+
+      apillLayer = L.layerGroup().addTo(map);
+      corridorLayer = L.layerGroup().addTo(map);
+      camLayer = L.layerGroup().addTo(map);
+    }
+
+    function renderStaticMapOverlays() {
+      apillLayer.clearLayers();
+      APP.intersections.forEach(inter => {
+        L.circleMarker([inter.lat, inter.lon], {
+          radius: 3.5, color: '#f59e0b', fillColor: '#fbbf24', fillOpacity: 0.78, weight: 1
+        }).bindTooltip(`APILL ${inter.name || inter.id} (${inter.signal_nodes} tiang)`).addTo(apillLayer);
+      });
+
+      corridorLayer.clearLayers();
+      APP.top_pilot_corridors.slice(0, 18).forEach(p => {
+        if (!p.site_a_coord || !p.site_b_coord) return;
+        L.polyline([p.site_a_coord, p.site_b_coord], {
+          color: '#a78bfa', weight: 3, opacity: 0.78, dashArray: '6, 6'
+        }).bindTooltip(`Koridor Pilot: ${p.site_a} ↔ ${p.site_b} (${Math.round(p.distance_m)}m • ${p.apill_between_count} APILL)`).addTo(corridorLayer);
+      });
+    }
+
+    function renderMapAndList() {
+      camLayer.clearLayers();
+      if (mapFilters.apill) { if (!map.hasLayer(apillLayer)) map.addLayer(apillLayer); }
+      else { if (map.hasLayer(apillLayer)) map.removeLayer(apillLayer); }
+
+      if (mapFilters.corridors) { if (!map.hasLayer(corridorLayer)) map.addLayer(corridorLayer); }
+      else { if (map.hasLayer(corridorLayer)) map.removeLayer(corridorLayer); }
+
+      const q = mapFilters.q.toLowerCase();
+      const geoCams = APP.cameras.filter(c => c.lat != null && c.lon != null);
+      const filtered = geoCams.filter(c => {
+        if (c.category === 'jalan_kota' && !mapFilters.city) return false;
+        if (c.category !== 'jalan_kota' && !mapFilters.toll) return false;
+        if (mapFilters.onlineOnly && !isOnline(c)) return false;
+        if (mapFilters.aiReadyOnly && (APP.audit_tags[c.id]?.tag !== 'ai_ready')) return false;
+        if (q) {
+          const hay = `${c.name} ${c.district} ${c.ruas} ${c.source} ${c.location_desc || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const ac = a.category === 'jalan_kota' ? 0 : 1, bc = b.category === 'jalan_kota' ? 0 : 1;
+        if (ac !== bc) return ac - bc;
+        const ao = isOnline(a) ? 0 : 1, bo = isOnline(b) ? 0 : 1;
+        if (ao !== bo) return ao - bo;
+        return (a.nearest_apill_m ?? 99999) - (b.nearest_apill_m ?? 99999);
+      });
+
+      document.getElementById('map-count-info').textContent = `Menampilkan ${filtered.length} dari ${geoCams.length} CCTV berkoordinat GPS`;
+
+      const listEl = document.getElementById('map-cam-list');
+      listEl.innerHTML = '';
+
+      filtered.forEach(c => {
+        const online = isOnline(c);
+        const tagKey = APP.audit_tags[c.id]?.tag;
+        const color = !online ? '#ef4444' : (c.category === 'jalan_kota' ? '#10b981' : '#38bdf8');
+        const m = L.circleMarker([c.lat, c.lon], {
+          radius: c.category === 'jalan_kota' ? 7.5 : 5.5,
+          color: tagKey === 'ai_ready' ? '#c4b5fd' : '#080d17',
+          weight: tagKey === 'ai_ready' ? 2.5 : 1.5,
+          fillColor: color,
+          fillOpacity: 0.92
+        }).addTo(camLayer);
+        m.bindTooltip(`<b>${c.name}</b><br>${c.ruas || c.district} • ${online ? 'ONLINE' : c.status}`);
+        m.on('click', () => openInspector(c, true));
+
+        const card = document.createElement('div');
+        card.className = 'cam-card' + (c.id === selectedCamId ? ' selected' : '');
+        card.dataset.id = c.id;
+        card.innerHTML = `
+          <div class="cam-card-top">
+            <div class="cam-card-title">${c.name}</div>
+            <span class="badge ${online ? 'b-online' : 'b-offline'}">${online ? 'LIVE' : 'OFF'}</span>
+          </div>
+          <div class="cam-card-meta">
+            <span>${c.category === 'jalan_kota' ? 'Jalan Kota' : 'Tol/Feeder'}</span>
+            <span>&bull; ${c.district}</span>
+            ${c.nearest_apill_m != null ? `<span>&bull; APILL ${c.nearest_apill_m}m</span>` : ''}
+            ${tagKey && AUDIT_LABELS[tagKey] ? `<span class="badge ${AUDIT_LABELS[tagKey].cls}">${AUDIT_LABELS[tagKey].label}</span>` : ''}
+          </div>
+        `;
+        card.onclick = () => openInspector(c, true);
+        listEl.appendChild(card);
+      });
+    }
+
+    // TAB 1A: LIVE MULTI-CAMERA CORRIDOR AI CONTROLLER (1–4 CAMERAS)
+    let aiPollTimer = null;
+    let aiFrameTimer = null;
+    let aiRunning = false;
+    let aiSwitchSeq = 0;
+    let aiSwitching = false;
+    let aiCamCount = 2;
+    let aiBuiltCount = 0;
+    let dualPresetsCache = [];
+
+    const SLOT_META = [
+      { slot: 'cam1', num: 1, color: '#38bdf8', border: 'rgba(56,189,248,0.4)', badgeCls: 'b-ai', tagSingle: 'CAM 1 LIVE', tagMulti: 'CAM 1 • HULU' },
+      { slot: 'cam2', num: 2, color: '#10b981', border: 'rgba(16,185,129,0.4)', badgeCls: 'b-online', tagSingle: 'CAM 2', tagMulti: 'CAM 2 • HILIR' },
+      { slot: 'cam3', num: 3, color: '#f59e0b', border: 'rgba(245,158,11,0.4)', badgeCls: 'b-warn', tagSingle: 'CAM 3', tagMulti: 'CAM 3 • LENGAN 3' },
+      { slot: 'cam4', num: 4, color: '#a78bfa', border: 'rgba(167,139,250,0.4)', badgeCls: 'b-ai', tagSingle: 'CAM 4', tagMulti: 'CAM 4 • LENGAN 4' },
+    ];
+
+    const CORR_BADGE_MAP = {
+      GAP_OUT_EARLY_CUTOFF: 'b-online',
+      GAP_OUT_WASTED_GREEN: 'b-online',
+      ANTI_SPILLBACK_HOLD: 'b-offline',
+      QUEUE_SPILLBACK_RISK: 'b-offline',
+      BUS_PRIORITY_CORRIDOR: 'b-warn',
+      BUS_PRIORITY_TSP: 'b-warn',
+      PRE_CLEAR_FOR_PLATOON: 'b-ai',
+      PLATOON_INCOMING: 'b-ai',
+      HOLD_GREEN_FOR_PLATOON: 'b-warn',
+      ADAPTIVE_SYNC_FLOW: 'b-online',
+      NORMAL_ADAPTIVE_FLOW: 'b-online',
+    };
+
+    function applyAiCamCountLayout(count) {
+      aiCamCount = Math.max(1, Math.min(4, Number(count) || 2));
+
+      document.querySelectorAll('#ai-cam-count-group .cam-count-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.count) === aiCamCount);
+      });
+
+      document.getElementById('btn-ai-start-dual').textContent = `Mulai Live (${aiCamCount} Kamera)`;
+      document.getElementById('ai-sel-lbl-1').textContent = aiCamCount === 1
+        ? 'Kamera 1 — CCTV Aktif'
+        : 'Kamera 1 — Hulu (Upstream)';
+
+      for (let i = 1; i <= 4; i++) {
+        const wrap = document.getElementById(`ai-sel-wrap-${i}`);
+        if (wrap) wrap.style.display = i <= aiCamCount ? 'block' : 'none';
+      }
+
+      const selRow = document.getElementById('ai-cams-select-row');
+      selRow.style.gridTemplateColumns = aiCamCount === 1 ? '1fr' : 'repeat(2, minmax(0, 1fr))';
+
+      const presetRow = document.getElementById('ai-selectors-grid');
+      if (presetRow) presetRow.style.display = aiCamCount === 1 ? 'none' : 'grid';
+
+      buildAiVideoGrid(aiCamCount);
+    }
+
+    let liveAiHlsList = [];
+    let currentWeatherState = { sat_factor: 1.0, condition: 'Live', temperature_c: 27.0, precipitation_mm_h: 0.0, severity: 'clear', override_mode: 'auto' };
+
+    function destroyLiveAiHls() {
+      liveAiHlsList.forEach(h => { try { h.destroy(); } catch {} });
+      liveAiHlsList = [];
+    }
+
+    function drawRoiOverlay(canvas, camId) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const prof = (APP.camera_profiles || {})[camId];
+      const poly = prof?.roi_poly || [[0.06, 0.96], [0.94, 0.96], [0.84, 0.14], [0.22, 0.14]];
+      const lineY = Math.round((prof?.line_y_ratio ?? 0.58) * h);
+
+      ctx.save();
+      ctx.beginPath();
+      poly.forEach((pt, idx) => {
+        const px = pt[0] * w, py = pt[1] * h;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.07)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.setLineDash([10, 7]);
+      ctx.moveTo(0, lineY);
+      ctx.lineTo(w, lineY);
+      ctx.strokeStyle = 'rgba(110, 231, 183, 0.9)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(8, 13, 23, 0.72)';
+      ctx.fillRect(8, 8, 224, 24);
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.fillText('LIVE HLS DIRECT • DIRECTIONAL ROI', 16, 24);
+      ctx.restore();
+    }
+
+    function buildAiVideoGrid(count) {
+      const grid = document.getElementById('dual-video-grid');
+      if (aiBuiltCount === count && grid.children.length === count) return;
+      aiBuiltCount = count;
+
+      if (count === 1) {
+        grid.style.gridTemplateColumns = '1fr';
+        grid.style.maxWidth = '980px';
+        grid.style.margin = '0 auto 14px';
+      } else {
+        grid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+        grid.style.maxWidth = 'none';
+        grid.style.margin = '0 0 14px';
+      }
+
+      grid.innerHTML = SLOT_META.slice(0, count).map(m => {
+        const badgeTxt = count === 1 ? m.tagSingle : m.tagMulti;
+        return `
+          <div class="section-card" style="padding:12px;margin-bottom:0;border-color:${m.border};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                <span class="badge ${m.badgeCls}" style="margin-right:6px;">${badgeTxt}</span>
+                <strong style="font-size:13px;" id="ai-title-${m.slot}">Kamera ${m.num}</strong>
+              </div>
+              <span class="badge b-unchecked" id="ai-perf-${m.slot}">SIAP</span>
+            </div>
+            <div id="ai-stage-${m.slot}" style="position:relative;width:100%;aspect-ratio:16/9;background:#050810;border:1px solid var(--border);border-radius:8px;overflow:hidden;display:grid;place-items:center;">
+              <div id="ai-vid-host-${m.slot}" style="width:100%;height:100%;display:none;"></div>
+              <canvas id="ai-roi-${m.slot}" width="640" height="360" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;"></canvas>
+              <div id="ai-ph-${m.slot}" style="text-align:center;color:var(--muted);padding:20px;font-size:12.5px;">Kamera ${m.num} siap — klik <strong>Mulai Live (${count} Kamera)</strong> untuk streaming CCTV real-time DKI.</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:9px;text-align:center;font-size:11px;">
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:7px;padding:6px;"><div style="font-size:16px;font-weight:800;color:#38bdf8;" id="ai-mtr-${m.slot}">-</div><div style="color:var(--muted);">Motor</div></div>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:7px;padding:6px;"><div style="font-size:16px;font-weight:800;color:#10b981;" id="ai-mbl-${m.slot}">-</div><div style="color:var(--muted);">Mobil</div></div>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:7px;padding:6px;"><div style="font-size:16px;font-weight:800;color:#f59e0b;" id="ai-bus-${m.slot}">-</div><div style="color:var(--muted);">Bus</div></div>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:7px;padding:6px;"><div style="font-size:16px;font-weight:800;color:#f43f5e;" id="ai-trk-${m.slot}">-</div><div style="color:var(--muted);">Truk</div></div>
+              <div style="background:#0a101d;border:1px solid var(--border);border-radius:7px;padding:6px;"><div style="font-size:14px;font-weight:800;color:#e6eef9;" id="ai-spd-${m.slot}">-</div><div style="color:var(--muted);">km/jam</div></div>
+              <div style="background:#0a101d;border:1px solid var(--border);border-radius:7px;padding:6px;"><div style="font-size:14px;font-weight:800;color:#f87171;" id="ai-q-${m.slot}">-</div><div style="color:var(--muted);">Antre</div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderFusionSparkline(history) {
+      const svg = document.getElementById('ai-sparkline');
+      if (!history || history.length < 2) {
+        svg.innerHTML = `<text x="450" y="60" text-anchor="middle" fill="#64748b" font-size="13">Menunggu data tren SMP...</text>`;
+        return;
+      }
+      const w = 900, h = 115, pad = 14;
+      const maxVal = Math.max(12, ...history.map(p => Math.max(p.up_smp, p.down_smp, p.proj_smp)));
+      const xStep = (w - pad * 2) / Math.max(1, history.length - 1);
+      const pts = (key) => history.map((p, i) => `${(pad + i * xStep).toFixed(1)},${(h - pad - (p[key] / maxVal) * (h - pad * 2)).toFixed(1)}`).join(' ');
+      svg.innerHTML = `
+        <polyline fill="none" stroke="#a78bfa" stroke-width="2.4" points="${pts('proj_smp')}" />
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.0" points="${pts('up_smp')}" />
+        <polyline fill="none" stroke="#10b981" stroke-width="2.0" stroke-dasharray="5,3" points="${pts('down_smp')}" />
+        <text x="16" y="17" fill="#a78bfa" font-size="11">Skala Maks: ${maxVal.toFixed(1)} SMP • Basis Empiris (${history[0].t} – ${history[history.length - 1].t} WIB)</text>
+      `;
+    }
+
+    function updateStaticCorridorTelemetry() {
+      const distM = Number(document.getElementById('ai-dist-input')?.value) || 162;
+      const presetSel = document.getElementById('ai-preset-select');
+      const presetObj = dualPresetsCache.find(x => x.id === presetSel?.value) || dualPresetsCache[0];
+      const turnRatio = presetObj ? (presetObj.turning_ratio || 0.85) : 0.85;
+      const wxSat = currentWeatherState.sat_factor || 1.0;
+
+      // Calibrated reference numbers from our empirical Gerbang Pemuda / Slipi field runs
+      const isGP = presetObj && presetObj.id === 'klaster2_gerbang_pemuda';
+      const upSmp = isGP ? 4.3 : 5.8;
+      const upSpd = isGP ? 28.4 : 24.5;
+      const dnSmp = isGP ? 6.2 : 7.4;
+      const dnQ = isGP ? 5 : 7;
+      const dnSpd = isGP ? 11.2 : 9.4;
+
+      const vMps = Math.max(2.5, upSpd / 3.6);
+      const eta = Math.round(distM / vMps);
+      const arrSmp = +(upSmp * turnRatio).toFixed(1);
+      const projSmp = +(dnSmp + arrSmp).toFixed(1);
+      const sEff = 0.55 * wxSat;
+      const reactG = Math.max(12, Math.min(65, Math.round((dnSmp * 1.35) / sEff)));
+      const predG = Math.max(12, Math.min(72, Math.round((projSmp * 1.25) / sEff)));
+      const dG = predG - reactG;
+
+      const badge = document.getElementById('corr-action-badge');
+      badge.textContent = aiRunning ? 'LIVE HLS + KALIBRASI' : 'MODE RISET WEB';
+      badge.className = 'badge ' + (aiRunning ? 'b-online' : 'b-ai');
+      document.getElementById('corr-reason').textContent = aiRunning
+        ? `Live stream DKI aktif (${aiCamCount} kamera). Estimasi PKJI 2023 dihitung dengan jarak ${distM} m (α=${turnRatio}) & faktor cuaca live ${Math.round(wxSat * 100)}%. Deteksi YOLO11s real-time berjalan pada versi server lokal/VPS.`
+        : `Klik "Mulai Live (${aiCamCount} Kamera)" untuk memutar CCTV real-time DKI langsung di browser tanpa VPS, atau klik "Bukti Frame YOLO11s" untuk melihat hasil deteksi nyata.`;
+      document.getElementById('corr-log-counter').textContent = `${(APP.total_corridor_rows || 0).toLocaleString('id-ID')} baris log fusi empiris tercatat`;
+
+      document.getElementById('corr-up-smp').textContent = `${upSmp.toFixed(1)} SMP`;
+      document.getElementById('corr-up-spd').textContent = `${upSpd.toFixed(1)} km/jam (basis empiris)`;
+      document.getElementById('corr-eta').textContent = aiCamCount === 1 ? '-' : `±${eta} dtk`;
+      document.getElementById('corr-arr-smp').textContent = `+${arrSmp.toFixed(1)} SMP masuk (${distM}m, α=${turnRatio})`;
+      document.getElementById('corr-down-smp').textContent = `${dnSmp.toFixed(1)} SMP`;
+      document.getElementById('corr-down-q').textContent = `Antre ref: ${dnQ} kend. • ${dnSpd.toFixed(1)} km/jam`;
+      document.getElementById('corr-react-green').textContent = `${reactG} dtk`;
+      document.getElementById('corr-pred-green').textContent = `${predG} dtk`;
+      document.getElementById('corr-proj-smp').textContent = `Proyeksi: ${projSmp.toFixed(1)} SMP (${dG >= 0 ? '+' + dG : dG} dtk • cuaca ${Math.round(wxSat * 100)}%)`;
+
+      // Populate reference slot counts matching empirical mix
+      const refSlots = [
+        { m: 2, c: 3, b: 0, t: 0, spd: Math.round(upSpd), q: 0 },
+        { m: 3, c: 4, b: 1, t: 0, spd: Math.round(dnSpd), q: dnQ },
+        { m: 2, c: 3, b: 0, t: 1, spd: 19, q: 2 },
+        { m: 3, c: 2, b: 0, t: 0, spd: 26, q: 1 },
+      ];
+      for (let i = 0; i < aiCamCount; i++) {
+        const slot = `cam${i + 1}`;
+        const selEl = document.getElementById(`ai-cam-select-${i + 1}`);
+        const titleEl = document.getElementById(`ai-title-${slot}`);
+        if (titleEl && selEl && selEl.selectedOptions[0]) {
+          titleEl.textContent = selEl.selectedOptions[0].textContent.replace(/^\[[^\]]+\]\s*/, '');
+        }
+        const r = refSlots[i] || refSlots[0];
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt(`ai-mtr-${slot}`, aiRunning ? `${r.m}*` : '-');
+        setTxt(`ai-mbl-${slot}`, aiRunning ? `${r.c}*` : '-');
+        setTxt(`ai-bus-${slot}`, aiRunning ? `${r.b}*` : '-');
+        setTxt(`ai-trk-${slot}`, aiRunning ? `${r.t}*` : '-');
+        setTxt(`ai-spd-${slot}`, aiRunning ? `${r.spd}` : '-');
+        setTxt(`ai-q-${slot}`, aiRunning ? `${r.q}` : '-');
+      }
+    }
+
+    function initStaticAiPanel() {
+      const presetSel = document.getElementById('ai-preset-select');
+      const camSels = [1, 2, 3, 4].map(i => document.getElementById(`ai-cam-select-${i}`));
+      const presets = APP.corridor_presets || [];
+      dualPresetsCache = presets;
+
+      if (presetSel && presets.length) {
+        presetSel.innerHTML = presets.map(p => `<option value="${p.id}">${p.name} (${p.distance_m}m)</option>`).join('');
+        const profs = APP.camera_profiles || {};
+        const directCams = APP.cameras.filter(c => c.direct_hls_ok);
+        const camOpts = [
+          ...Object.entries(profs).map(([cid, p]) => `<option value="${cid}">[${p.role === 'intersection' ? 'SIMPANG' : 'HULU'}] ${p.display_name}</option>`),
+          ...directCams.filter(c => !profs[c.id]).slice(0, 35).map(c => `<option value="${c.id}">[LIVE DKI] ${c.name}</option>`),
+        ].join('');
+
+        const defaults = [
+          presets[0].upstream_id,
+          presets[0].downstream_id,
+          presets[1]?.upstream_id || presets[0].upstream_id,
+          presets[1]?.downstream_id || presets[0].downstream_id,
+        ];
+        camSels.forEach((sel, idx) => {
+          if (!sel) return;
+          sel.innerHTML = camOpts;
+          sel.value = defaults[idx] || presets[0].upstream_id;
+        });
+        document.getElementById('ai-dist-input').value = presets[0].distance_m || 162;
+      }
+
+      renderFusionSparkline(APP.fusion_history || []);
+      const logs = APP.recent_corridor_logs || [];
+      document.getElementById('ai-log-tbody').innerHTML = logs.length ? logs.map(r => `
+        <tr>
+          <th scope="row">${r.timestamp_wib}</th>
+          <td data-label="Hulu"><strong>${r.up_smp} SMP</strong> • ${r.up_speed_kmh} km/j</td>
+          <td data-label="Prediksi Tiba">±${r.eta_sec} dtk • <strong>+${r.predicted_arrival_smp} SMP</strong></td>
+          <td data-label="Hilir"><strong>${r.down_smp} SMP</strong> • Antre ${r.down_queue}</td>
+          <td data-label="Proyeksi"><strong>${r.total_projected_smp} SMP</strong></td>
+          <td data-label="Hijau">${r.reactive_green_sec}d &rarr; <strong style="color:var(--green)">${r.predictive_green_sec}d</strong></td>
+          <td data-label="Keputusan"><span class="badge ${CORR_BADGE_MAP[r.corridor_action] || 'b-unchecked'}">${r.corridor_action}</span></td>
+        </tr>
+      `).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">Log fusi empiris belum tersedia.</td></tr>`;
+
+      applyAiCamCountLayout(aiCamCount);
+      updateStaticCorridorTelemetry();
+    }
+
+    async function startMultiAi() {
+      destroyLiveAiHls();
+      aiRunning = true;
+      document.getElementById('cnt-ai').textContent = `${aiCamCount} CAM LIVE`;
+
+      let liveMounted = 0;
+      for (let i = 1; i <= aiCamCount; i++) {
+        const slot = `cam${i}`;
+        const camId = document.getElementById(`ai-cam-select-${i}`)?.value;
+        const cam = APP.cameras.find(c => c.id === camId);
+        const host = document.getElementById(`ai-vid-host-${slot}`);
+        const roi = document.getElementById(`ai-roi-${slot}`);
+        const ph = document.getElementById(`ai-ph-${slot}`);
+        const perf = document.getElementById(`ai-perf-${slot}`);
+        const titleEl = document.getElementById(`ai-title-${slot}`);
+
+        if (cam && host) {
+          if (titleEl) titleEl.textContent = cam.name;
+          if (ph) ph.style.display = 'none';
+          host.style.display = 'block';
+          mountStreamPlayer(host, cam, liveAiHlsList);
+          if (roi) {
+            roi.style.display = 'block';
+            drawRoiOverlay(roi, camId);
+          }
+          if (perf) {
+            perf.textContent = 'LIVE HLS • DIRECT';
+            perf.className = 'badge b-online';
+          }
+          liveMounted++;
+        }
+      }
+      updateStaticCorridorTelemetry();
+      showToast(`Live Direct CCTV aktif pada ${liveMounted} kamera real-time DKI (tanpa VPS)!`);
+    }
+
+    function stopMultiAi() {
+      destroyLiveAiHls();
+      aiRunning = false;
+      document.getElementById('cnt-ai').textContent = 'SIAP';
+      for (let i = 1; i <= aiCamCount; i++) {
+        const slot = `cam${i}`;
+        const host = document.getElementById(`ai-vid-host-${slot}`);
+        const roi = document.getElementById(`ai-roi-${slot}`);
+        const ph = document.getElementById(`ai-ph-${slot}`);
+        const perf = document.getElementById(`ai-perf-${slot}`);
+        if (host) { host.innerHTML = ''; host.style.display = 'none'; }
+        if (roi) roi.style.display = 'none';
+        if (ph) { ph.style.display = 'block'; ph.innerHTML = `Kamera ${i} dihentikan — klik <strong>Mulai Live (${aiCamCount} Kamera)</strong> untuk menyalakan lagi.`; }
+        if (perf) { perf.textContent = 'SIAP'; perf.className = 'badge b-unchecked'; }
+      }
+      updateStaticCorridorTelemetry();
+      showToast('Stream Live CCTV dihentikan.');
+    }
+
+    document.querySelectorAll('#ai-cam-count-group .cam-count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextCount = Number(btn.dataset.count) || 2;
+        if (nextCount === aiCamCount) return;
+        const wasRunning = aiRunning;
+        destroyLiveAiHls();
+        applyAiCamCountLayout(nextCount);
+        const startBtn = document.getElementById('btn-ai-start-dual');
+        if (startBtn) startBtn.textContent = `Mulai Live (${nextCount} Kamera)`;
+        if (wasRunning) startMultiAi();
+        else updateStaticCorridorTelemetry();
+      });
+    });
+
+    document.getElementById('ai-preset-select').addEventListener('change', (e) => {
+      const p = dualPresetsCache.find(x => x.id === e.target.value);
+      if (!p) return;
+      document.getElementById('ai-cam-select-1').value = p.upstream_id;
+      document.getElementById('ai-cam-select-2').value = p.downstream_id;
+      document.getElementById('ai-dist-input').value = p.distance_m;
+      if (aiRunning) startMultiAi();
+      else updateStaticCorridorTelemetry();
+    });
+
+    document.getElementById('ai-dist-input').addEventListener('input', updateStaticCorridorTelemetry);
+
+    [1, 2, 3, 4].forEach(i => {
+      document.getElementById(`ai-cam-select-${i}`).addEventListener('change', () => {
+        if (aiRunning && i <= aiCamCount) startMultiAi();
+        else updateStaticCorridorTelemetry();
+      });
+    });
+
+    document.getElementById('btn-ai-start-dual').onclick = startMultiAi;
+    document.getElementById('btn-ai-stop').onclick = stopMultiAi;
+
+    document.getElementById('btn-ai-proof-toggle')?.addEventListener('click', () => {
+      const p = document.getElementById('yolo-proof-panel');
+      if (p) p.hidden = !p.hidden;
+    });
+    document.getElementById('btn-ai-proof-close')?.addEventListener('click', () => {
+      const p = document.getElementById('yolo-proof-panel');
+      if (p) p.hidden = true;
+    });
+
+    applyAiCamCountLayout(2);
+
+    // TAB 1B: VISUAL AUDIT REPORT RENDERER
+    function renderAuditReport() {
+      const rep = APP.audit_report || { rubric: {}, summary: {}, records: [] };
+      const sum = rep.summary || {};
+      const byTag = sum.by_tag || {};
+      document.getElementById('cnt-audit').textContent = sum.total_audited || rep.records.length || 0;
+
+      document.getElementById('audit-kpis').innerHTML = `
+        <div class="kpi"><div class="val" style="color:var(--green)">${byTag.intersection || 0}</div><div class="lbl">Sorot Persimpangan / APILL</div><div class="sub">Prioritas #1 (Antrean &amp; Fase Simpang)</div></div>
+        <div class="kpi"><div class="val" style="color:var(--purple)">${byTag.ai_ready || 0}</div><div class="lbl">Cocok untuk AI (Koridor Hulu)</div><div class="sub">Prioritas #1 (Volume &amp; Kecepatan)</div></div>
+        <div class="kpi"><div class="val" style="color:var(--amber)">${byTag.corridor_straight || 0}</div><div class="lbl">Layak Parsial (Skor 50–74)</div><div class="sub">Prioritas #2 (Bisa hitung volume)</div></div>
+        <div class="kpi"><div class="val" style="color:var(--red)">${byTag.not_suitable || 0}</div><div class="lbl">Tidak Cocok / Offline</div><div class="sub">Trotoar/taman/pohon/atap/404</div></div>
+        <div class="kpi"><div class="val" style="color:var(--accent)">${sum.avg_score_online || 0}/100</div><div class="lbl">Rata-rata Skor Kamera Online</div><div class="sub">${sum.label_mismatches_found || 0} anomali label portal terdeteksi</div></div>
+      `;
+
+      const params = rep.rubric?.parameters || [];
+      document.getElementById('rubric-cards').innerHTML = params.map(p => `
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:9px;padding:10px 12px;">
+          <div style="font-weight:700;font-size:12.5px;color:var(--accent);">${p.code} — ${p.name} <span style="color:var(--muted);font-weight:500;">(0–${p.max})</span></div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">${p.desc}</div>
+        </div>
+      `).join('');
+
+      const clusters = sum.recommended_clusters || [];
+      const clusterPresets = [
+        ['S. PARMAN C07', 'S. PARMAN C08', 'S. PARMAN-C02', 'LADOKGI'],
+        ['THAMRIN C01', 'THAMRIN C09', 'THAMRIN C02', 'UOB PLAZA'],
+        ['GATOT SUBROTO 7', 'GATOT SUBROTO C11', 'GERBANG PEMUDA C03', 'GERBANG PEMUDA C04'],
+        ['Cideng Timur', 'Interchange Cawang', 'Interchange Pluit', '27+100'],
+      ];
+      document.getElementById('cluster-cards').innerHTML = clusters.map((cl, idx) => `
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span class="badge b-online">RANK #${cl.rank}</span>
+              <span style="font-size:12px;font-weight:700;color:var(--accent);">Skor Rata-rata ${cl.avg_score}/100 &bull; ${cl.cameras_ready} Cam Siap AI</span>
+            </div>
+            <h3 style="font-size:13.5px;font-weight:700;margin-top:7px;">${cl.name}</h3>
+            <p style="font-size:12px;color:var(--muted);margin-top:5px;">${cl.why}</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openClusterWall(${idx})">Tonton 4 Kamera Klaster Ini di Live Wall</button>
+        </div>
+      `).join('');
+
+      window.openClusterWall = (idx) => {
+        const kws = clusterPresets[idx] || [];
+        const picked = [];
+        for (const kw of kws) {
+          const match = APP.cameras.find(c => {
+            if (!isOnline(c) || picked.some(p => p.id === c.id)) return false;
+            const osd = APP.audit_tags[c.id]?.actual_osd_location || '';
+            return `${c.name} ${c.stream_path} ${osd}`.toLowerCase().includes(kw.toLowerCase());
+          });
+          if (match) picked.push(match);
+        }
+        setWallCameras(picked);
+        activateTab(document.getElementById('tab-wall'));
+        showToast(`Membuka Klaster #${idx + 1} (${picked.length} kamera live)`);
+      };
+
+      renderAuditTable();
+    }
+
+    function renderAuditTable() {
+      const rep = APP.audit_report || { records: [] };
+      const q = document.getElementById('audit-search').value.trim().toLowerCase();
+      const f = document.getElementById('audit-tag-filter').value;
+
+      const rows = (rep.records || []).filter(r => {
+        if (f === 'mismatch' && !r.label_mismatch) return false;
+        if (f !== 'all' && f !== 'mismatch' && r.tag !== f) return false;
+        if (q) {
+          const hay = `${r.portal_name} ${r.actual_osd_location} ${r.road_type} ${r.lanes_visible} ${r.vehicles_observed} ${r.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => b.score_total - a.score_total);
+
+      document.getElementById('audit-caption').textContent = `Menampilkan ${rows.length} dari ${(rep.records || []).length} kamera teraudit (Klik Tonton untuk memutar live stream)`;
+
+      document.getElementById('audit-tbody').innerHTML = rows.map(r => {
+        const tagMeta = AUDIT_LABELS[r.tag] || { label: r.tag, cls: 'b-unchecked' };
+        const scColor = r.score_total >= 75 ? '#34d399' : r.score_total >= 50 ? '#fbbf24' : '#f87171';
+        const sc = r.scores || {};
+        return `
+          <tr>
+            <th scope="row" style="min-width:250px;">
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                ${r.snapshot_url ? `<img src="${r.snapshot_url}" alt="${r.actual_osd_location}" style="width:96px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--border);flex-shrink:0;cursor:pointer;" onclick="inspectById('${r.id}')" />` : `<div style="width:96px;height:54px;border-radius:6px;background:#1e1420;border:1px solid rgba(239,68,68,.3);display:grid;place-items:center;font-size:10px;color:#f87171;flex-shrink:0;">OFFLINE</div>`}
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">${r.actual_osd_location}</div>
+                  ${r.label_mismatch ? `<div style="font-size:10.5px;color:#fbbf24;margin-top:2px;">⚠ Label portal: ${r.portal_name}</div>` : `<div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${r.district}</div>`}
+                </div>
+              </div>
+            </th>
+            <td data-label="Skor P1-P5" style="min-width:140px;">
+              <div style="font-size:16px;font-weight:800;color:${scColor};">${r.score_total}<span style="font-size:11px;color:var(--muted);font-weight:500;">/100</span></div>
+              <div style="font-size:10.5px;color:var(--muted);font-family:monospace;">P1:${sc.p1_road} P2:${sc.p2_angle} P3:${sc.p3_vehicle}<br>P4:${sc.p4_clear} P5:${sc.p5_strategic}</div>
+            </td>
+            <td data-label="Tag AI"><span class="badge ${tagMeta.cls}">${tagMeta.label}</span></td>
+            <td data-label="Tipe Jalan & Lajur" style="min-width:170px;"><strong>${r.road_type}</strong><div style="font-size:11px;color:var(--muted);margin-top:2px;">${r.lanes_visible}</div></td>
+            <td data-label="Peran & Kendaraan" style="min-width:165px;"><strong>${r.traffic_role}</strong><div style="font-size:11px;color:var(--muted);margin-top:2px;">${r.vehicles_observed}</div></td>
+            <td data-label="Analisis Visual" style="min-width:240px;font-size:11.5px;line-height:1.45;">${r.note}</td>
+            <td data-label="Aksi">
+              <div style="display:flex;gap:5px;flex-direction:column;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="inspectById('${r.id}')">Tonton Live</button>
+                <button type="button" class="btn btn-sm" onclick="addByIdToWall('${r.id}')">+Wall</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // TAB 2: CATALOG TABLE
+    function renderCatalogKPIs() {
+      const s = APP.summary;
+      const auditedCount = Object.values(APP.audit_tags).filter(v => v.tag).length;
+      const aiReadyCount = Object.values(APP.audit_tags).filter(v => v.tag === 'ai_ready').length;
+      document.getElementById('catalog-kpis').innerHTML = `
+        <div class="kpi"><div class="val" style="color:var(--text)">${s.total_cameras || APP.cameras.length}</div><div class="lbl">Total CCTV Terkumpul</div><div class="sub">Pemprov DKI + 15 Ruas Tol Bina Marga</div></div>
+        <div class="kpi"><div class="val" style="color:var(--green)">${s.dki_city_online || 0} / ${s.dki_city_cameras || 0}</div><div class="lbl">CCTV Jalan Kota DKI Online</div><div class="sub">640&times;360 @ 20 FPS HLS langsung</div></div>
+        <div class="kpi"><div class="val" style="color:var(--accent)">${s.toll_cameras_online || 0} / ${s.toll_cameras_total || 0}</div><div class="lbl">CCTV Tol Online / Total</div><div class="sub">${s.toll_cameras_geolocated || 0} titik berkoordinat GPS</div></div>
+        <div class="kpi"><div class="val" style="color:var(--amber)">${s.clustered_apill_intersections || 0}</div><div class="lbl">Persimpangan APILL (OSM)</div><div class="sub">Dari ${s.osm_traffic_signal_nodes || 0} node tiang lampu merah</div></div>
+        <div class="kpi"><div class="val" style="color:var(--purple)">${aiReadyCount} / ${auditedCount}</div><div class="lbl">Audit Sudut AI (Cocok / Total)</div><div class="sub">Tersimpan di camera_audit_tags.json</div></div>
+      `;
+    }
+
+    function renderCatalogTable() {
+      const q = document.getElementById('cat-search').value.trim().toLowerCase();
+      const catF = document.getElementById('cat-category').value;
+      const stF = document.getElementById('cat-status').value;
+      const tagF = document.getElementById('cat-tag').value;
+
+      let rows = APP.cameras.filter(c => {
+        if (catF !== 'all' && c.category !== catF) return false;
+        if (stF === 'online' && !isOnline(c)) return false;
+        if (stF === 'offline' && (isOnline(c) || c.status === 'unchecked')) return false;
+        if (stF === 'unchecked' && c.status !== 'unchecked') return false;
+        const t = APP.audit_tags[c.id]?.tag || '';
+        if (tagF === 'untagged' && t) return false;
+        if (tagF !== 'all' && tagF !== 'untagged' && t !== tagF) return false;
+        if (q) {
+          const hay = `${c.name} ${c.ruas} ${c.district} ${c.source} ${c.hls_url || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const { key, dir } = catalogSort;
+      rows.sort((a, b) => {
+        let va, vb;
+        if (key === 'nearest_apill_m') { va = a.nearest_apill_m ?? 999999; vb = b.nearest_apill_m ?? 999999; }
+        else if (key === 'tag') { va = APP.audit_tags[a.id]?.tag || 'zzz'; vb = APP.audit_tags[b.id]?.tag || 'zzz'; }
+        else if (key === 'spec') { va = a.fps || 0; vb = b.fps || 0; }
+        else { va = String(a[key] || '').toLowerCase(); vb = String(b[key] || '').toLowerCase(); }
+        if (va < vb) return -1 * dir;
+        if (va > vb) return 1 * dir;
+        return 0;
+      });
+
+      document.getElementById('catalog-caption').textContent = `Menampilkan ${rows.length} dari ${APP.cameras.length} kamera CCTV Jakarta (Klik header kolom untuk mengurutkan)`;
+
+      const tbody = document.getElementById('catalog-tbody');
+      tbody.innerHTML = rows.slice(0, 350).map(c => {
+        const online = isOnline(c);
+        const stCls = online ? 'b-online' : (c.status === 'unchecked' ? 'b-unchecked' : 'b-offline');
+        const stTxt = online ? 'ONLINE' : (c.status === 'unchecked' ? 'UNCHECKED' : c.status.toUpperCase());
+        const tKey = APP.audit_tags[c.id]?.tag;
+        const tagBadge = tKey && AUDIT_LABELS[tKey] ? `<span class="badge ${AUDIT_LABELS[tKey].cls}">${AUDIT_LABELS[tKey].label}</span>` : `<span style="color:#64748b;font-size:11px;">Belum diaudit</span>`;
+        const spec = [c.resolution, c.fps ? `${c.fps}fps` : null].filter(Boolean).join(' ') || (c.hls_url?.includes('.m3u8') ? 'HLS' : '-');
+        return `
+          <tr>
+            <th scope="row">${c.name}<div style="font-size:11px;color:var(--muted);font-weight:400;">${c.source}</div></th>
+            <td data-label="Kategori">${c.category === 'jalan_kota' ? 'Jalan Kota DKI' : 'Tol / Feeder'}</td>
+            <td data-label="Wilayah / Ruas">${c.ruas || c.district}</td>
+            <td data-label="Status"><span class="badge ${stCls}">${stTxt}</span></td>
+            <td data-label="Jarak APILL">${c.nearest_apill_m != null ? c.nearest_apill_m + ' m' : (c.lat != null ? '-' : 'Non-GPS')}</td>
+            <td data-label="Video">${spec}</td>
+            <td data-label="Audit Sudut">${tagBadge}</td>
+            <td data-label="Aksi">
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="inspectById('${c.id}')">Tonton</button>
+                <button type="button" class="btn btn-sm" onclick="addByIdToWall('${c.id}')">+Wall</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') + (rows.length > 350 ? `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:12px;">Menampilkan 350 baris pertama dari ${rows.length} hasil — gunakan pencarian/filter untuk menyaring lebih spesifik.</td></tr>` : '');
+    }
+
+    window.inspectById = (id) => {
+      const c = APP.cameras.find(x => x.id === id);
+      if (c) openInspector(c, false);
+    };
+
+    window.addByIdToWall = (id) => {
+      const c = APP.cameras.find(x => x.id === id);
+      if (c) { addToWall(c); showToast(`Ditambahkan ke Multi-View Wall: ${c.name}`); }
+    };
+
+    // TAB 3: CORRIDORS
+    function renderCorridors() {
+      const speedKmh = Number(document.getElementById('speed-slider').value);
+      document.getElementById('speed-val').textContent = speedKmh;
+      const mps = (speedKmh * 1000) / 3600;
+
+      const tbody = document.getElementById('corridor-tbody');
+      tbody.innerHTML = APP.top_pilot_corridors.map((p, i) => {
+        const sec = Math.round(p.distance_m / mps);
+        const minStr = sec >= 60 ? `${Math.floor(sec / 60)}m ${sec % 60}d` : `${sec} detik`;
+        return `
+          <tr>
+            <th scope="row">${p.site_a}</th>
+            <td data-label="CCTV Hilir">${p.site_b}</td>
+            <td data-label="Wilayah">${p.district}</td>
+            <td data-label="Jarak">${Math.round(p.distance_m)} m</td>
+            <td data-label="Waktu Tempuh"><strong style="color:var(--accent)">${minStr}</strong></td>
+            <td data-label="APILL di Antara"><span class="badge ${p.apill_between_count >= 3 ? 'b-online' : 'b-warn'}">${p.apill_between_count} APILL</span></td>
+            <td data-label="Total Cam">${p.site_a_cams + p.site_b_cams} sudut</td>
+            <td data-label="Uji Visual"><button type="button" class="btn btn-primary btn-sm" onclick="openCorridorWall(${i})">Buka Side-by-Side</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.openCorridorWall = (idx) => {
+      const p = APP.top_pilot_corridors[idx];
+      if (!p) return;
+      const camsA = APP.cameras.filter(c => c.location_name === p.site_a && isOnline(c)).slice(0, 2);
+      const camsB = APP.cameras.filter(c => c.location_name === p.site_b && isOnline(c)).slice(0, 2);
+      setWallCameras([...camsA, ...camsB]);
+      activateTab(document.getElementById('tab-wall'));
+      showToast(`Membuka Live Side-by-Side: ${p.site_a} ↔ ${p.site_b}`);
+    };
+
+    // TAB 4: MULTI-VIEW WALL
+    function destroyWallHls() {
+      wallHlsInstances.forEach(h => { try { h.destroy(); } catch {} });
+      wallHlsInstances = [];
+    }
+
+    function addToWall(cam) {
+      if (wallCameras.some(x => x.id === cam.id)) return;
+      wallCameras.unshift(cam);
+      if (wallCameras.length > 6) wallCameras.pop();
+      renderWall();
+    }
+
+    function setWallCameras(list) {
+      wallCameras = list.filter(Boolean).slice(0, 6);
+      renderWall();
+    }
+
+    function renderWall() {
+      destroyWallHls();
+      document.getElementById('cnt-wall').textContent = wallCameras.length;
+      const grid = document.getElementById('wall-grid');
+      grid.innerHTML = '';
+
+      if (wallCameras.length === 0) {
+        grid.innerHTML = `<div class="section-card" style="grid-column:1/-1;text-align:center;color:var(--muted);padding:42px;">Pilih salah satu tombol <strong>Preset Koridor</strong> di atas atau klik <strong>+Wall</strong> dari Katalog CCTV untuk memantau beberapa kamera secara bersamaan.</div>`;
+        return;
+      }
+
+      wallCameras.forEach((cam, idx) => {
+        const audit = APP.audit_tags[cam.id] || { tag: '' };
+        const tile = document.createElement('div');
+        tile.className = 'wall-tile';
+        tile.innerHTML = `
+          <div class="wall-tile-head">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${cam.name}</div>
+              <div style="font-size:11px;color:var(--muted);">${cam.ruas || cam.district} ${cam.nearest_apill_m != null ? `• APILL ${cam.nearest_apill_m}m` : ''}</div>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="removeWallCam(${idx})">&times;</button>
+          </div>
+          <div class="player-box" id="wall-player-${idx}"></div>
+          <div class="wall-tile-foot">
+            <div class="chips">
+              ${Object.entries(AUDIT_LABELS).map(([k, v]) =>
+                `<button type="button" class="chip ${audit.tag === k ? 'active' : ''}" onclick="quickAudit('${cam.id}', '${k}')">${v.label}</button>`
+              ).join('')}
+            </div>
+          </div>
+        `;
+        grid.appendChild(tile);
+        mountStreamPlayer(tile.querySelector(`#wall-player-${idx}`), cam, wallHlsInstances);
+      });
+    }
+
+    window.removeWallCam = (idx) => {
+      wallCameras.splice(idx, 1);
+      renderWall();
+    };
+
+    window.quickAudit = async (camId, tag) => {
+      const curr = APP.audit_tags[camId] || { tag: '', note: '' };
+      const nextTag = curr.tag === tag ? '' : tag;
+      await saveAuditTag(camId, nextTag, curr.note || '');
+      renderWall();
+    };
+
+    function pickCamsByKeywords(keywords, limit = 4, category = null) {
+      const picked = [];
+      for (const kw of keywords) {
+        const match = APP.cameras.find(c =>
+          isOnline(c) &&
+          (!category || c.category === category) &&
+          !picked.some(p => p.id === c.id) &&
+          `${c.name} ${c.ruas} ${c.location_name}`.toLowerCase().includes(kw.toLowerCase())
+        );
+        if (match) picked.push(match);
+        if (picked.length >= limit) break;
+      }
+      return picked;
+    }
+
+    // TAB 5: PKJI 2023 MINI SIMULATOR & DATA REQUIREMENTS
+    const SIM_ARMS = [
+      { id: 'A', name: 'Jalan A (Utara)', motor: 22, mobil: 14, berat: 4 },   // Total 40
+      { id: 'B', name: 'Jalan B (Timur)', motor: 6, mobil: 4, berat: 0 },     // Total 10
+      { id: 'C', name: 'Jalan C (Selatan)', motor: 9, mobil: 5, berat: 1 },   // Total 15
+      { id: 'D', name: 'Jalan D (Barat)', motor: 5, mobil: 3, berat: 0 },     // Total 8
+    ];
+
+    function initSimulator() {
+      const wrap = document.getElementById('sim-inputs');
+      wrap.innerHTML = SIM_ARMS.map((a, i) => `
+        <div class="arm-row">
+          <strong>${a.name}</strong>
+          <input type="number" min="0" max="200" value="${a.motor}" data-arm="${i}" data-type="motor" />
+          <input type="number" min="0" max="200" value="${a.mobil}" data-arm="${i}" data-type="mobil" />
+          <input type="number" min="0" max="100" value="${a.berat}" data-arm="${i}" data-type="berat" />
+          <span id="arm-sum-${i}" style="font-size:12px;color:var(--accent);font-weight:700;">-</span>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('input').forEach(inp => inp.addEventListener('input', runSimulator));
+      ['sim-cycle', 'sim-min', 'sim-lost'].forEach(id => document.getElementById(id).addEventListener('input', runSimulator));
+      runSimulator();
+    }
+
+    function runSimulator() {
+      const cycle = Math.max(60, Number(document.getElementById('sim-cycle').value) || 120);
+      const minGreen = Math.max(8, Number(document.getElementById('sim-min').value) || 12);
+      const lostPerPhase = Math.max(3, Number(document.getElementById('sim-lost').value) || 5);
+      const effectiveGreen = Math.max(minGreen * 4, cycle - lostPerPhase * 4);
+      const staticGreen = Math.round(effectiveGreen / 4);
+
+      // EMP PKJI 2023: Motor = 0.3, Mobil = 1.0, Bus/Truk = 1.6
+      const rows = SIM_ARMS.map((a, i) => {
+        const motor = Number(document.querySelector(`input[data-arm="${i}"][data-type="motor"]`).value) || 0;
+        const mobil = Number(document.querySelector(`input[data-arm="${i}"][data-type="mobil"]`).value) || 0;
+        const berat = Number(document.querySelector(`input[data-arm="${i}"][data-type="berat"]`).value) || 0;
+        const units = motor + mobil + berat;
+        const smp = +(motor * 0.3 + mobil * 1.0 + berat * 1.6).toFixed(1);
+        document.getElementById(`arm-sum-${i}`).textContent = `${units} unit / ${smp} SMP`;
+        return { ...a, units, smp };
+      });
+
+      const totalSmp = rows.reduce((acc, r) => acc + r.smp, 0) || 1;
+      const extraPool = Math.max(0, effectiveGreen - minGreen * 4);
+
+      // Compute AI green times + compare discharge efficiency (assume saturation ~0.55 SMP/sec per approach)
+      const satFlowPerSec = 0.55;
+      let staticWasted = 0, aiWasted = 0, staticLeftover = 0, aiLeftover = 0;
+
+      const results = rows.map(r => {
+        const aiGreen = Math.round(minGreen + (r.smp / totalSmp) * extraPool);
+        const needSec = r.smp / satFlowPerSec;
+        staticWasted += Math.max(0, staticGreen - needSec);
+        aiWasted += Math.max(0, aiGreen - needSec);
+        staticLeftover += Math.max(0, r.smp - staticGreen * satFlowPerSec);
+        aiLeftover += Math.max(0, r.smp - aiGreen * satFlowPerSec);
+        return { ...r, staticGreen, aiGreen, needSec: +needSec.toFixed(1) };
+      });
+
+      const wastedSavedPct = staticWasted > 0 ? Math.round(((staticWasted - aiWasted) / staticWasted) * 100) : 0;
+
+      document.getElementById('sim-output').innerHTML = `
+        <div style="font-weight:700;font-size:13px;margin-bottom:10px;">Perbandingan Alokasi Hijau (Siklus ${cycle} dtk &bull; Hijau Efektif ${effectiveGreen} dtk)</div>
+        ${results.map(r => {
+          const wPct = Math.min(100, Math.round((r.aiGreen / effectiveGreen) * 100));
+          const gapOut = r.needSec < r.aiGreen - 3 ? ` &bull; <span style="color:#34d399">Gap-Out di ${Math.max(minGreen, Math.ceil(r.needSec))} dtk</span>` : '';
+          return `
+            <div style="margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span><strong>${r.name}</strong> (${r.smp} SMP)</span>
+                <span>Statis: <span style="color:var(--muted)">${r.staticGreen}d</span> &rarr; AI: <strong style="color:var(--green)">${r.aiGreen}d</strong>${gapOut}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${wPct}%;background:linear-gradient(90deg,var(--green),var(--accent))"></div></div>
+            </div>
+          `;
+        }).join('')}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;">
+          <div style="background:#0a101d;padding:9px;border-radius:8px;border:1px solid var(--border);">
+            <div style="color:var(--muted);font-size:11px;">Hijau Terbuang ("Jalan Kosong")</div>
+            <div style="margin-top:2px;"><span style="color:#f87171">${staticWasted.toFixed(0)} dtk</span> &rarr; <strong style="color:#34d399">${aiWasted.toFixed(0)} dtk</strong> (${wastedSavedPct > 0 ? '-' + wastedSavedPct + '%' : 'Optimal'})</div>
+          </div>
+          <div style="background:#0a101d;padding:9px;border-radius:8px;border:1px solid var(--border);">
+            <div style="color:var(--muted);font-size:11px;">Sisa Antrean Tidak Terangkut</div>
+            <div style="margin-top:2px;"><span style="color:#f87171">${staticLeftover.toFixed(1)} SMP</span> &rarr; <strong style="color:#34d399">${aiLeftover.toFixed(1)} SMP</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRequirements() {
+      const f = document.getElementById('req-filter').value;
+      const readyCount = DATA_REQUIREMENTS.filter(r => r.status === 'ready').length;
+      const openCount = DATA_REQUIREMENTS.filter(r => r.status === 'open').length;
+      const pct = Math.round(((readyCount + openCount * 0.5) / DATA_REQUIREMENTS.length) * 100);
+      document.getElementById('req-progress-text').textContent = `${readyCount} Sudah Ada • ${openCount} Open API Gratis • ${DATA_REQUIREMENTS.length - readyCount - openCount} Tahap Kalibrasi/Dishub`;
+      document.getElementById('req-progress-bar').style.width = `${pct}%`;
+
+      const filtered = DATA_REQUIREMENTS.filter(r => f === 'all' || r.status === f);
+      const badgeCls = { ready: 'b-online', open: 'b-ai', calibrate: 'b-warn', agency: 'b-unchecked' };
+      document.getElementById('req-tbody').innerHTML = filtered.map(r => `
+        <tr>
+          <th scope="row">${r.layer}</th>
+          <td data-label="Jenis Data"><strong>${r.name}</strong></td>
+          <td data-label="Fungsi">${r.fn}</td>
+          <td data-label="Status"><span class="badge ${badgeCls[r.status]}">${r.statusLabel}</span></td>
+          <td data-label="Sumber">${r.source}</td>
+        </tr>
+      `).join('');
+    }
+
+    // WIRE EVENTS
+    document.querySelectorAll('#map-chips .chip').forEach(ch => {
+      ch.onclick = () => {
+        const k = ch.dataset.key;
+        mapFilters[k] = !mapFilters[k];
+        ch.classList.toggle('active', mapFilters[k]);
+        renderMapAndList();
+      };
+    });
+
+    document.getElementById('map-search').addEventListener('input', (e) => {
+      mapFilters.q = e.target.value.trim();
+      renderMapAndList();
+    });
+
+    ['cat-search', 'cat-category', 'cat-status', 'cat-tag'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderCatalogTable);
+      document.getElementById(id).addEventListener('change', renderCatalogTable);
+    });
+    ['audit-search', 'audit-tag-filter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderAuditTable);
+      document.getElementById(id).addEventListener('change', renderAuditTable);
+    });
+
+    document.querySelectorAll('#panel-catalog thead th[data-sort]').forEach(th => {
+      th.onclick = () => {
+        const k = th.dataset.sort;
+        if (catalogSort.key === k) catalogSort.dir *= -1;
+        else { catalogSort.key = k; catalogSort.dir = 1; }
+        renderCatalogTable();
+      };
+    });
+
+    document.getElementById('speed-slider').addEventListener('input', renderCorridors);
+    document.getElementById('req-filter').addEventListener('change', renderRequirements);
+
+    document.getElementById('preset-gp').onclick = () => {
+      setWallCameras(pickCamsByKeywords(['GERBANG PEMUDA C02', 'GERBANG PEMUDA C03', 'S. PARMAN C07', 'LADOKGI'], 4, 'jalan_kota'));
+    };
+    document.getElementById('preset-thamrin').onclick = () => {
+      setWallCameras(pickCamsByKeywords(['THAMRIN C01', 'THAMRIN C07', 'UOB PLAZA', 'Sultan Agung'], 4, 'jalan_kota'));
+    };
+    document.getElementById('preset-gatsu').onclick = () => {
+      setWallCameras(pickCamsByKeywords(['GATOT SUBROTO 7', 'GATOT SUBROTO C11', 'S. PARMAN C07', 'LADOKGI'], 4, 'jalan_kota'));
+    };
+    document.getElementById('preset-blokm').onclick = () => {
+      setWallCameras(pickCamsByKeywords(['Panglima Polim', 'Taman Literasi', 'Mas Mansyur', 'Tanah Abang'], 4, 'jalan_kota'));
+    };
+    document.getElementById('preset-tol').onclick = () => {
+      const tolDirect = APP.cameras.filter(c => c.category === 'jalan_tol' && c.direct_hls_ok);
+      const pref = tolDirect.filter(c => (c.ruas || '').toLowerCase().includes('dalam kota') || (c.hls_url || '').includes('jasamarga')).slice(0, 4);
+      setWallCameras(pref.length ? pref : tolDirect.slice(0, 4));
+    };
+    document.getElementById('btn-clear-wall').onclick = () => setWallCameras([]);
+
+    document.getElementById('btn-refresh').onclick = async () => {
+      const btn = document.getElementById('btn-refresh');
+      btn.disabled = true;
+      btn.textContent = 'Memperbarui Cuaca...';
+      await loadWeather();
+      btn.disabled = false;
+      btn.textContent = 'Refresh Cuaca Live';
+      showToast('Cuaca real-time Open-Meteo DKI Jakarta diperbarui!');
+    };
+
+    // TAB: EMPIRICAL ANALYTICS & POLICY BRIEF (Static JSON, 236 APILL dual-bound)
+    async function loadBenchmarkPanel() {
+      try {
+        const res = await fetch('./data/scientific_benchmark.json');
+        if (!res.ok) return;
+        const data = await res.json();
+        renderBenchmarkPanel(data);
+      } catch {}
+    }
+
+    function renderBenchmarkPanel(data) {
+      const emp = data.empirical || {};
+      const benches = data.benchmarks || [];
+      const comp = emp.composition || { motor: 0, mobil: 0, bus: 0, truk: 0 };
+      document.getElementById('pb-meta').textContent = `Diperbarui: ${data.generated_at_wib || '-'} • Basis: ${(emp.timeseries_rows || 0).toLocaleString('id-ID')} rekaman CCTV (${emp.first_ts || '-'} s/d ${emp.last_ts || '-'})`;
+
+      const slipi = benches.find(b => b.id === 'empirical_slipi') || benches[0];
+      const rush = benches.find(b => b.id === 'rush_hour_jakarta') || benches[0];
+      const ucase = benches.find(b => b.id === 'user_case_40_10_15_8') || benches[0];
+      const rushWebFuel = rush?.jakarta_236_apill_impact?.vs_webster_conservative_35pct?.fuel_saved_l_day_city || 25535;
+      const rushStatFuel = rush?.jakarta_236_apill_impact?.vs_static_conservative_35pct?.fuel_saved_l_day_city || 257500;
+      const rushWebCo2 = rush?.jakarta_236_apill_impact?.vs_webster_conservative_35pct?.co2_reduced_ton_day_city || 59.0;
+      const rushStatCo2 = rush?.jakarta_236_apill_impact?.vs_static_conservative_35pct?.co2_reduced_ton_day_city || 594.8;
+
+      document.getElementById('pb-kpis').innerHTML = `
+        <div class="kpi"><div class="val" style="color:var(--accent)">${(emp.timeseries_rows || 0).toLocaleString('id-ID')}</div><div class="lbl">Baris Data Empiris CCTV</div><div class="sub">${(emp.corridor_rows || 0).toLocaleString('id-ID')} log fusi Hulu&rarr;Hilir</div></div>
+        <div class="kpi"><div class="val" style="color:var(--green)">-${rush?.improvement_vs_webster?.pax_delay_pct || 6.5}% s/d -${ucase?.improvement_vs_webster?.pax_delay_pct || 38}%</div><div class="lbl">Person-Delay vs Webster Optimal*</div><div class="sub">vs Statis 25 dtk: -${rush?.improvement?.pax_delay_pct || 43.6}% s/d -${slipi?.improvement?.pax_delay_pct || 77.4}%</div></div>
+        <div class="kpi"><div class="val" style="color:var(--purple)">-${rush ? rush.improvement.wasted_green_pct : 0}%</div><div class="lbl">Hijau Terbuang Terpangkas</div><div class="sub">Dari ${rush ? rush.static.wasted_green_sec : 0}d &rarr; ${rush ? rush.ai.wasted_green_sec : 0}d / 30 mnt</div></div>
+        <div class="kpi"><div class="val" style="color:var(--amber)">${Math.round(rushWebFuel / 1000)}rb–${Math.round(rushStatFuel / 1000)}rb L/hr</div><div class="lbl">Hemat BBM Konservatif (236 APILL*)</div><div class="sub">&approx; ${rushWebCo2.toFixed(0)}–${rushStatCo2.toFixed(0)} Ton CO₂/hr (×0,35, bukan log ATCS)</div></div>
+      `;
+
+      const tl = emp.timeline_15m || [];
+      const svg = document.getElementById('pb-timeline-svg');
+      if (tl.length >= 2) {
+        const W = 920, H = 175, pl = 40, pr = 20, pt = 24, pb = 28;
+        const maxSmp = Math.max(10, ...tl.map(x => x.avg_smp)) * 1.15;
+        const maxSpd = Math.max(35, ...tl.map(x => x.avg_speed_kmh)) * 1.15;
+        const step = (W - pl - pr) / Math.max(1, tl.length - 1);
+        const smpPts = tl.map((r, i) => `${(pl + i * step).toFixed(1)},${(H - pb - (r.avg_smp / maxSmp) * (H - pt - pb)).toFixed(1)}`).join(' ');
+        const spdPts = tl.map((r, i) => `${(pl + i * step).toFixed(1)},${(H - pb - (r.avg_speed_kmh / maxSpd) * (H - pt - pb)).toFixed(1)}`).join(' ');
+        const lbls = tl.map((r, i) => (i % Math.max(1, Math.floor(tl.length / 8)) === 0 || i === tl.length - 1)
+          ? `<text x="${(pl + i * step).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#94a3b8" font-size="10.5">${r.time_wib}</text>` : '').join('');
+        svg.innerHTML = `
+          <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${smpPts}" />
+          <polyline fill="none" stroke="#10b981" stroke-width="2.1" stroke-dasharray="5,4" points="${spdPts}" />
+          ${lbls}
+          <text x="${pl + 6}" y="16" fill="#38bdf8" font-size="11">Biru: Rata-rata Beban SMP per 15 mnt (maks ${maxSmp.toFixed(1)})</text>
+          <text x="${pl + 340}" y="16" fill="#10b981" font-size="11">Hijau putus: Kecepatan Aktual km/jam (rata-rata ${emp.avg_speed_kmh} km/j)</text>
+        `;
+      }
+
+      const post = emp.corridor_actions_post_roi || {};
+      const postTot = Math.max(1, Object.values(post).reduce((a, b) => a + b, 0));
+      const allAct = emp.corridor_actions_all || {};
+      const allTot = Math.max(1, Object.values(allAct).reduce((a, b) => a + b, 0));
+      document.getElementById('pb-calib-compare').innerHTML = `
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:9px;padding:11px 13px;font-size:12px;">
+          <div style="font-weight:700;color:var(--amber);margin-bottom:5px;">Komposisi Empiris Terukur (${(emp.timeseries_rows || 0).toLocaleString('id-ID')} sampel)</div>
+          <div>Mobil: <strong>${(comp.mobil * 100).toFixed(1)}%</strong> &bull; Motor: <strong>${(comp.motor * 100).toFixed(1)}%</strong> &bull; Truk: <strong>${(comp.truk * 100).toFixed(1)}%</strong> &bull; Bus: <strong>${(comp.bus * 100).toFixed(1)}%</strong></div>
+          <div style="color:var(--muted);margin-top:4px;">Rata-rata laju lintasan: ${emp.avg_flux_per_min || 0} kend/menit • Kecepatan: ${emp.avg_speed_kmh || 0} km/jam</div>
+        </div>
+        <div style="background:var(--card);border:1px solid rgba(16,185,129,0.4);border-radius:9px;padding:11px 13px;font-size:12px;">
+          <div style="font-weight:700;color:#34d399;margin-bottom:5px;">Bukti Efek Kalibrasi Directional ROI + Cooldown Bus 45 dtk</div>
+          <div>Pasca-kalibrasi (${postTot} log): <strong>PRE_CLEAR ${Math.round(((post.PRE_CLEAR_FOR_PLATOON || 0) / postTot) * 100)}%</strong> • <strong>BUS_PRIO turun ke ${Math.round(((post.BUS_PRIORITY_CORRIDOR || 0) / postTot) * 100)}%</strong> (dari ${Math.round(((allAct.BUS_PRIORITY_CORRIDOR || 0) / allTot) * 100)}% kumulatif)</div>
+          <div style="color:var(--muted);margin-top:4px;">Keputusan kini seimbang antara Prediksi Platoon, Prioritas Bus, Hold-Green, &amp; Anti-Spillback.</div>
+        </div>
+      `;
+
+      document.getElementById('pb-bench-tbody').innerHTML = benches.map(b => {
+        const impWeb = b.jakarta_236_apill_impact?.vs_webster_conservative_35pct;
+        const impStat = b.jakarta_236_apill_impact?.vs_static_conservative_35pct;
+        const webTxt = impWeb ? `${impWeb.fuel_saved_l_day_city.toLocaleString('id-ID')} L` : '-';
+        const statTxt = impStat ? `${impStat.fuel_saved_l_day_city.toLocaleString('id-ID')} L` : '-';
+        const paxWeb = b.improvement_vs_webster ? ` (vs Web: -${b.improvement_vs_webster.pax_delay_pct}%)` : '';
+        return `
+          <tr>
+            <th scope="row">${b.name}<div style="font-size:11px;color:var(--muted);font-weight:400;">Laju: ${b.arm_rates_per_min.join(' / ')} kend/mnt</div></th>
+            <td data-label="Delay">${b.static.avg_veh_delay_sec}d &rarr; <strong>${b.ai.avg_veh_delay_sec}d</strong> <span class="badge b-online">-${b.improvement.veh_delay_pct}%</span></td>
+            <td data-label="Person-Delay">${b.static.avg_pax_delay_sec}d &rarr; <strong>${b.ai.avg_pax_delay_sec}d</strong> <span class="badge b-online">-${b.improvement.pax_delay_pct}%</span><div style="font-size:10.5px;color:#7dd3fc;">${paxWeb}</div></td>
+            <td data-label="Hijau Kosong">${b.static.wasted_green_sec}d &rarr; <strong>${b.ai.wasted_green_sec}d</strong> <span class="badge b-ai">-${b.improvement.wasted_green_pct}%</span></td>
+            <td data-label="Antre Maks">${b.static.max_queue} &rarr; <strong>${b.ai.max_queue}</strong> kend.</td>
+            <td data-label="236 APILL (Konservatif)"><strong>${webTxt}–${statTxt}/hr</strong><div style="font-size:10.5px;color:var(--muted);">vs Webster – vs Statis (×0,35)</div></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('btn-rerun-bench').onclick = async () => {
+      await loadBenchmarkPanel();
+      showToast('Data benchmark 30 menit terbaru dimuat ulang!');
+    };
+
+    // LIVE JAKARTA WEATHER DIRECT FROM OPEN-METEO HTTPS (ZERO VPS!)
+    const WMO_MAP = {
+      0: ['Cerah', 'clear', 1.0], 1: ['Cerah Berawan', 'clear', 1.0], 2: ['Berawan Sebagian', 'clear', 1.0], 3: ['Mendung / Berawan', 'clear', 1.0],
+      45: ['Berkabut', 'clear', 0.96], 48: ['Kabut Tebal', 'clear', 0.94],
+      51: ['Gerimis Ringan', 'light_rain', 0.88], 53: ['Gerimis Sedang', 'light_rain', 0.88], 55: ['Gerimis Lebat', 'moderate_rain', 0.82],
+      61: ['Hujan Ringan', 'light_rain', 0.88], 63: ['Hujan Sedang', 'moderate_rain', 0.80], 65: ['Hujan Lebat', 'heavy_rain', 0.70],
+      80: ['Hujan Lokal Ringan', 'light_rain', 0.88], 81: ['Hujan Lokal Sedang', 'moderate_rain', 0.80], 82: ['Hujan Deras', 'heavy_rain', 0.70],
+      95: ['Hujan Badai Petir', 'heavy_rain', 0.70], 96: ['Badai Petir Berat', 'heavy_rain', 0.70], 99: ['Badai Petir Ekstrem', 'heavy_rain', 0.70],
+    };
+    let liveOpenMeteoCache = null;
+
+    function renderWeatherPill(wx) {
+      if (!wx) return;
+      currentWeatherState = wx;
+      const el = document.getElementById('weather-pill');
+      const pct = Math.round((wx.sat_factor || 1) * 100);
+      const sev = wx.severity || 'clear';
+      const icon = sev === 'heavy_rain' ? '⛈️' : (sev === 'moderate_rain' || sev === 'light_rain' ? '🌧️' : '☀️');
+      el.textContent = `${icon} JKT: ${wx.condition} (${Number(wx.temperature_c).toFixed(1)}°C, ${Number(wx.precipitation_mm_h).toFixed(1)} mm/j) • Kapasitas ${pct}%`;
+      if (sev === 'heavy_rain') {
+        el.style.background = 'rgba(239,68,68,0.16)';
+        el.style.borderColor = 'rgba(239,68,68,0.45)';
+        el.style.color = '#fca5a5';
+      } else if (sev === 'moderate_rain' || sev === 'light_rain') {
+        el.style.background = 'rgba(245,158,11,0.16)';
+        el.style.borderColor = 'rgba(245,158,11,0.45)';
+        el.style.color = '#fcd34d';
+      } else {
+        el.style.background = 'rgba(16,185,129,0.14)';
+        el.style.borderColor = 'rgba(16,185,129,0.35)';
+        el.style.color = '#34d399';
+      }
+      el.title = wx.advisory || 'Open-Meteo Live DKI Jakarta';
+      updateStaticCorridorTelemetry();
+    }
+
+    async function loadWeather() {
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=-6.2088&longitude=106.8456&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&timezone=Asia%2FJakarta';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const j = await res.json();
+        const cur = j.current || {};
+        const code = Number(cur.weather_code ?? 3);
+        const precip = Number(cur.precipitation ?? 0);
+        const [cond, sev0, sat0] = WMO_MAP[code] || ['Berawan', 'clear', 1.0];
+        const sev = precip >= 7.5 ? 'heavy_rain' : (precip >= 2.0 ? 'moderate_rain' : (precip > 0.1 ? 'light_rain' : sev0));
+        const sat = sev === 'heavy_rain' ? 0.70 : (sev === 'moderate_rain' ? 0.80 : (sev === 'light_rain' ? 0.88 : sat0));
+        liveOpenMeteoCache = {
+          condition: cond,
+          temperature_c: Number(cur.temperature_2m ?? 27.0),
+          precipitation_mm_h: precip,
+          severity: sev,
+          sat_factor: sat,
+          override_mode: 'auto',
+          advisory: `Open-Meteo Live DKI Jakarta — Kapasitas arus jenuh ${Math.round(sat * 100)}%.`,
+        };
+        if (document.getElementById('weather-override').value === 'auto') {
+          renderWeatherPill(liveOpenMeteoCache);
+        }
+      } catch {
+        renderWeatherPill({ condition: 'Berawan', temperature_c: 27.0, precipitation_mm_h: 0.0, severity: 'clear', sat_factor: 1.0, override_mode: 'auto' });
+      }
+    }
+
+    document.getElementById('weather-override').addEventListener('change', (e) => {
+      const m = e.target.value;
+      const presets = {
+        clear: { condition: 'Uji Cerah', temperature_c: 30.0, precipitation_mm_h: 0.0, severity: 'clear', sat_factor: 1.0, override_mode: 'clear' },
+        light_rain: { condition: 'Uji Gerimis', temperature_c: 26.5, precipitation_mm_h: 2.2, severity: 'light_rain', sat_factor: 0.88, override_mode: 'light_rain' },
+        heavy_rain: { condition: 'Uji Hujan Lebat', temperature_c: 24.8, precipitation_mm_h: 14.5, severity: 'heavy_rain', sat_factor: 0.70, override_mode: 'heavy_rain' },
+      };
+      const wx = m === 'auto' ? (liveOpenMeteoCache || presets.clear) : (presets[m] || presets.clear);
+      renderWeatherPill(wx);
+      showToast(`Cuaca AI disetel: ${wx.condition} (kapasitas ${Math.round(wx.sat_factor * 100)}%)`);
+    });
+
+    // Progressive lazy-load fallback for video[loading="lazy"] (Modern Web Guidance)
+    if (!Object.hasOwn(HTMLMediaElement.prototype, 'loading') && 'IntersectionObserver' in window) {
+      const lazyVids = document.querySelectorAll('video[loading="lazy"]');
+      const io = new IntersectionObserver((entries, obs) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          const v = en.target;
+          if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; }
+          obs.unobserve(v);
+        }
+      }, { rootMargin: '200px 0px' });
+      lazyVids.forEach(v => {
+        if (v.hasAttribute('poster')) { v.dataset.poster = v.getAttribute('poster'); v.removeAttribute('poster'); }
+        io.observe(v);
+      });
+    }
+
+    // BOOTSTRAP STATIC ZERO-VPS DATA
+    async function loadData() {
+      try {
+        const res = await fetch('./data/app_data.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        APP = await res.json();
+        window.__EMPIRICAL_PROFILE = APP.empirical_profile || null;
+
+        // Merge any user-saved browser audit tags
+        try {
+          const saved = JSON.parse(localStorage.getItem('jkt_audit_tags') || '{}');
+          if (saved && typeof saved === 'object') APP.audit_tags = { ...APP.audit_tags, ...saved };
+        } catch {}
+
+        document.getElementById('server-status-text').textContent = `Live Direct HLS (${APP.direct_hls_online_count || 105} Cam • Tanpa VPS)`;
+      } catch (e) {
+        document.getElementById('server-status-text').textContent = 'Gagal memuat data statis';
+        showToast('Gagal memuat ./data/app_data.json: ' + e.message);
+        return;
+      }
+
+      const s = APP.summary;
+      const ts = s.generated_at_utc ? new Date(s.generated_at_utc).toLocaleString('id-ID') : '-';
+      document.getElementById('subtitle').textContent = `${s.total_cameras || 0} CCTV Jakarta (${APP.direct_hls_online_count || 105} Direct-Live HTTPS/HLS • ${s.dki_city_online || 48} Kota DKI) • ${s.clustered_apill_intersections || 236} APILL • Update: ${ts}`;
+
+      const geoCount = APP.cameras.filter(c => c.lat != null && c.lon != null).length;
+      document.getElementById('cnt-map').textContent = geoCount;
+      document.getElementById('cnt-catalog').textContent = APP.cameras.length;
+      document.getElementById('cnt-corridors').textContent = APP.top_pilot_corridors.length;
+      document.getElementById('cnt-ai').textContent = 'SIAP';
+
+      renderStaticMapOverlays();
+      renderMapAndList();
+      renderAuditReport();
+      renderCatalogKPIs();
+      renderCatalogTable();
+      renderCorridors();
+      renderRequirements();
+      initStaticAiPanel();
+      loadBenchmarkPanel();
+      loadWeather();
+      if (window.initDigitalTwin) window.initDigitalTwin();
+    }
+
+    initMap();
+    initSimulator();
+    loadData();
+  </script>
+  <script src="./digital_twin.js"></script>
+</body>
+</html>

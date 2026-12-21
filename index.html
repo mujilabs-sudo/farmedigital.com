@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farme Digital — Ready-to-Use VibeCoding Desktop Apps</title>
+  <meta name="description" content="Discover and own local-first VibeCoding desktop software crafted by Farme Digital: YouTube AutoFlow, MailNest, FocusLife, Tuntas, and Monetra. One-time payment, runs locally on Windows." />
+  <link rel="icon" type="image/png" href="./assets/farme-digital-favicon.png?v=20261214" />
+  <link rel="apple-touch-icon" href="./assets/farme-digital-favicon.png?v=20261214" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@400;500;600;700&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=20261214v8" />
+</head>
+<body>
+  <main>
+    <!-- SECTION 1: HERO + FLOATING NAVBAR + ANIMATED CLOTHESLINE -->
+    <section class="header-section" id="beranda">
+      <div class="hero-dot-grid" aria-hidden="true"></div>
+      <div class="hero-radial-wash" aria-hidden="true"></div>
+
+      <!-- Floating Pill Navbar -->
+      <header class="floating-navbar" aria-label="Main navigation">
+        <a href="#beranda" class="nav-brand" aria-label="Farme Digital Home">
+          <span class="nav-logo-box">
+            <img
+              src="./assets/farme-digital-logo.png"
+              alt="Farme Digital logo"
+              class="nav-logo-img"
+              width="24"
+              height="24"
+            />
+          </span>
+          <span class="nav-brand-name">Farme Digital</span>
+          <span class="nav-divider" aria-hidden="true"></span>
+        </a>
+
+        <nav class="nav-links" aria-label="Page sections">
+          <a href="#kategori" data-i18n="nav.categories">Categories</a>
+          <a href="#aplikasi" data-i18n="nav.apps">Top Apps</a>
+          <a href="#unggulan" data-i18n="nav.featured">Featured</a>
+          <a href="#testimoni" data-i18n="nav.testimonials">Reviews</a>
+          <a href="#faq" data-i18n="nav.faq">FAQ</a>
+          <a href="./jakarta-ai-traffic/" class="nav-ai-link"><span class="nav-live-dot" aria-hidden="true"></span><span data-i18n="nav.aiLab">AI Lab</span></a>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="nav-search-link" id="nav-search-trigger" data-i18n="nav.search">Search</button>
+          <div class="lang-switch" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+            <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
+          </div>
+          <button type="button" class="btn-flip btn-dark nav-cta" data-open-bundle>
+            <span class="btn-flip-text" data-i18n="nav.cta">Get Bundle</span>
+          </button>
+        </div>
+
+        <button type="button" class="nav-mobile-toggle" id="mobile-menu-toggle" aria-label="Open navigation menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </header>
+
+      <!-- Mobile Dropdown Menu -->
+      <div class="mobile-nav-panel" id="mobile-nav-panel" hidden>
+        <a href="#kategori" data-i18n="nav.categories">Categories</a>
+        <a href="#aplikasi" data-i18n="nav.apps">Top Apps</a>
+        <a href="#unggulan" data-i18n="nav.featured">Featured</a>
+        <a href="#testimoni" data-i18n="nav.testimonials">Reviews</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+        <a href="./jakarta-ai-traffic/" class="nav-ai-link"><span class="nav-live-dot" aria-hidden="true"></span><span data-i18n="nav.aiLab">AI Lab</span></a>
+        <div class="mobile-lang-row">
+          <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">English</button>
+          <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">Indonesia</button>
+        </div>
+        <button type="button" class="btn-flip btn-dark mobile-nav-cta" data-open-bundle>
+          <span class="btn-flip-text" data-i18n="nav.mobileCta">Get Full Suite Bundle</span>
+        </button>
+      </div>
+
+      <!-- Hero Copy -->
+      <div class="hero-content">
+        <h1 class="hero-title">
+          <span data-i18n="hero.titleLine1">Discover the Best</span><br />
+          <span data-i18n="hero.titleLine2">VibeCoding Apps</span>
+        </h1>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">
+          Explore, compare, and own local-first desktop software crafted by Farme Digital to accelerate your workflow.
+        </p>
+        <div class="hero-ctas">
+          <button type="button" class="btn-flip btn-light" data-open-order>
+            <span class="btn-flip-text" data-i18n="hero.secondaryCta">Talk to Order</span>
+          </button>
+          <a href="#unggulan" class="btn-flip btn-dark">
+            <span class="btn-flip-text" data-i18n="hero.primaryCta">Browse all Products</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Animated Curved Clothesline Layer -->
+      <div class="cards-layer" id="clothesline-layer" aria-label="Farme Digital featured apps showcase">
+        <svg class="clothesline-svg" viewBox="-960 0 1920 465" preserveAspectRatio="none" aria-hidden="true">
+          <path id="clothesline-path" d="M -1200 -24 L -760 76 Q 0 210 760 76 L 1200 -24" fill="none" stroke="#A3E5C7" stroke-width="2" />
+        </svg>
+        <div class="clothesline-cards" id="clothesline-cards"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ABOUT US / EDITORIAL STATEMENT + 4 FEATURE CHIPS -->
+    <section class="aboutus-section" id="tentang">
+      <div class="ambient-glow glow-cyan about-glow-left" aria-hidden="true"></div>
+      <div class="ambient-glow glow-lime about-glow-right" aria-hidden="true"></div>
+
+      <div class="aboutus-container">
+        <h2 class="aboutus-statement">
+          <span data-i18n="about.part1">We craft</span>
+          <span class="inline-icon-box" title="MailNest">
+            <img src="./assets/mailnest.png" alt="MailNest icon" width="46" height="46" />
+          </span>
+          <span data-i18n="about.part2">the best VibeCoding apps so you can focus on what really grows your</span>
+          <span class="inline-icon-box" title="YouTube AutoFlow">
+            <img src="./assets/youtube-auto-flow.png" alt="YouTube AutoFlow icon" width="46" height="46" />
+          </span>
+          <span data-i18n="about.part3">workflow.</span>
+        </h2>
+
+        <div class="features-grid">
+          <div class="feature-pair">
+            <div class="feature-pill chip-yellow" data-i18n="about.chip0">One-Time Pay</div>
+            <div class="feature-icon-chip chip-yellow" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+                <path d="M3 10h18"></path>
+                <path d="M7 15h4"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="feature-pair">
+            <div class="feature-pill chip-green" data-i18n="about.chip1">100% Local PC</div>
+            <div class="feature-icon-chip chip-green" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                <path d="M8 21h8"></path>
+                <path d="M12 17v4"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="feature-pair">
+            <div class="feature-pill chip-crimson" data-i18n="about.chip2">No Subscriptions</div>
+            <div class="feature-icon-chip chip-crimson" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M5.6 5.6l12.8 12.8"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="feature-pair">
+            <div class="feature-pill chip-cyan" data-i18n="about.chip3">Ready-to-Run EXE</div>
+            <div class="feature-icon-chip chip-cyan" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v18"></path>
+                <path d="M3 12h18"></path>
+                <path d="M5.6 5.6l12.8 12.8"></path>
+                <path d="M18.4 5.6L5.6 18.4"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: TOP VIBECODING APPS 3-ROW INFINITE MARQUEE -->
+    <section class="bestsaas-section" id="aplikasi">
+      <div class="ambient-glow glow-cyan best-glow-left" aria-hidden="true"></div>
+      <div class="ambient-glow glow-lime best-glow-right" aria-hidden="true"></div>
+
+      <div class="section-header-centered">
+        <h2 class="section-title">
+          <span data-i18n="topApps.titleLine1">Top VibeCoding Apps,</span><br />
+          <span data-i18n="topApps.titleLine2">Handpicked for You</span>
+        </h2>
+        <p class="section-subtitle" data-i18n="topApps.subtitle">
+          Discover practical desktop tools built by Farme Digital to eliminate repetitive work and ship faster.
+        </p>
+      </div>
+
+      <div class="marquee-stack" id="marquee-stack" aria-label="Scrolling showcase of Farme Digital apps and modules"></div>
+    </section>
+
+    <!-- SECTION 4: POPULAR CATEGORIES + ELEVATED LIVE SEARCH -->
+    <section class="popular-section" id="kategori">
+      <div class="ambient-glow glow-cyan pop-glow-left" aria-hidden="true"></div>
+      <div class="ambient-glow glow-lime pop-glow-right" aria-hidden="true"></div>
+
+      <div class="section-header-centered">
+        <h2 class="section-title">
+          <span data-i18n="categories.titleLine1">Popular App</span><br />
+          <span data-i18n="categories.titleLine2">Categories</span>
+        </h2>
+        <p class="section-subtitle" data-i18n="categories.subtitle">
+          Explore popular categories and discover the right local software for your daily workflow.
+        </p>
+      </div>
+
+      <div class="popular-interactive-wrap">
+        <div class="search-outer-frame">
+          <div class="search-inner-card">
+            <label for="product-search-input" class="sr-only">Search Farme Digital apps or features</label>
+            <input
+              id="product-search-input"
+              type="search"
+              class="search-input"
+              placeholder="Search Products..."
+              autocomplete="off"
+            />
+            <span class="search-mag-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="M20 20l-3.5-3.5"></path>
+              </svg>
+            </span>
+            <span class="search-vdivider" aria-hidden="true"></span>
+            <button type="button" class="btn-gradient search-browse-btn" id="search-browse-btn" data-i18n="categories.browseAll">
+              Browse all
+            </button>
+          </div>
+        </div>
+
+        <div class="category-marquee-window" id="category-marquee-window">
+          <div class="category-marquee-track" id="category-marquee-track"></div>
+        </div>
+
+        <div class="search-results-panel" id="search-results-panel" hidden aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: USER'S FAVORITE & RECENTLY ADDED ASYMMETRIC BENTO -->
+    <section class="uf-section" id="unggulan">
+      <div class="uf-dot-grid" aria-hidden="true"></div>
+      <div class="uf-radial-wash" aria-hidden="true"></div>
+
+      <div class="uf-container">
+        <!-- Row 1: Text Left + 3 Product Cards Right -->
+        <div class="uf-row uf-row-top">
+          <div class="uf-editorial uf-editorial-left">
+            <h2 class="uf-title">
+              <span data-i18n="bento.favLine1">User's</span><br />
+              <span data-i18n="bento.favLine2">Favorite</span>
+            </h2>
+            <p class="uf-subtitle" data-i18n="bento.favSub">
+              Flagship VibeCoding desktop apps from Farme Digital trusted daily by creators and solo builders.
+            </p>
+          </div>
+          <div class="uf-cards-group" id="uf-favorite-cards"></div>
+        </div>
+
+        <!-- Row 2: 3 Product Cards Left + Text Right -->
+        <div class="uf-row uf-row-bottom">
+          <div class="uf-cards-group" id="uf-recent-cards"></div>
+          <div class="uf-editorial uf-editorial-right">
+            <h2 class="uf-title">
+              <span data-i18n="bento.recentLine1">Recently</span><br />
+              <span data-i18n="bento.recentLine2">Added</span>
+            </h2>
+            <p class="uf-subtitle" data-i18n="bento.recentSub">
+              Explore newly released tools and our Full Suite bundle designed to upgrade your local workspace.
+            </p>
+            <button type="button" class="btn-gradient uf-cta-btn" data-open-catalog data-i18n="bento.cta">
+              Browse all Products
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: TESTIMONIALS + 3D SPHERICAL ICON GLOBE -->
+    <section class="testimonial-section" id="testimoni">
+      <div class="ambient-glow glow-cyan test-glow-left" aria-hidden="true"></div>
+      <div class="ambient-glow glow-lime test-glow-right" aria-hidden="true"></div>
+
+      <div class="section-header-centered">
+        <h2 class="section-title">
+          <span data-i18n="testimonials.titleLine1">See Why People Love</span><br />
+          <span data-i18n="testimonials.titleLine2">Farme Digital</span>
+        </h2>
+        <p class="section-subtitle" data-i18n="testimonials.subtitle">
+          Creators, digital marketers, and solo builders rely on our VibeCoding desktop apps every single day.
+        </p>
+      </div>
+
+      <div class="test-wrapper">
+        <div class="test-bento">
+          <!-- Left: 3D Spherical Icon Cloud -->
+          <div class="test-globe-card" aria-label="3D rotating sphere of Farme Digital app icons">
+            <div class="globe-scene">
+              <div class="globe-sphere" id="globe-sphere"></div>
+            </div>
+          </div>
+
+          <!-- Right: Quote Box + 4-Row Clickable Name Pill Marquee -->
+          <div class="test-right-col">
+            <article class="test-quote-box" aria-live="polite">
+              <p class="test-quote-text" id="active-quote-text"></p>
+              <div class="test-quote-author">
+                <div class="test-author-name" id="active-quote-name"></div>
+                <div class="test-author-role" id="active-quote-role"></div>
+              </div>
+            </article>
+
+            <div class="test-pills-box" id="test-pills-box" aria-label="Select a user testimonial"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: FAQ ACCORDION -->
+    <section class="faq-section" id="faq">
+      <div class="ambient-glow glow-cyan faq-glow-left" aria-hidden="true"></div>
+      <div class="ambient-glow glow-lime faq-glow-right" aria-hidden="true"></div>
+
+      <div class="section-header-centered">
+        <h2 class="section-title">
+          <span data-i18n="faq.titleLine1">Everything You Need</span><br />
+          <span data-i18n="faq.titleLine2">to Know</span>
+        </h2>
+        <p class="section-subtitle" data-i18n="faq.subtitle">
+          Quick answers about lifetime licenses, offline local setup, updates, and Farme Digital support.
+        </p>
+      </div>
+
+      <div class="faq-wrapper">
+        <div class="faq-list" id="faq-list"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: DARK FOOTER + OVERSIZED WORDMARK -->
+    <footer class="footer-section" id="kontak">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <a href="#beranda" class="footer-brand-lockup" aria-label="Farme Digital">
+            <span class="footer-logo-tile">
+              <img
+                src="./assets/farme-digital-logo.png"
+                alt="Farme Digital logo"
+                width="28"
+                height="28"
+              />
+            </span>
+            <span class="footer-brand-title">Farme Digital</span>
+          </a>
+          <p class="footer-mission" data-i18n="footer.mission">
+            We craft and sell ready-to-run VibeCoding desktop software that runs locally on your PC — built for speed, privacy, and zero monthly subscription fatigue.
+          </p>
+        </div>
+
+        <div class="footer-columns">
+          <div class="footer-col">
+            <h3 class="footer-col-title" data-i18n="footer.colApps">Apps</h3>
+            <ul>
+              <li><button type="button" class="footer-link-btn" data-open-app="youtube-autoflow">YouTube AutoFlow</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-app="mailnest">MailNest</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-app="focuslife">FocusLife</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-app="adhd-planner">Tuntas</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-app="monetra">Monetra</button></li>
+              <li><a href="./jakarta-ai-traffic/" class="footer-link-btn">Jakarta AI Traffic (Live Lab)</a></li>
+              <li><a href="./lokameter/" class="footer-link-btn">LokaMeter (Live Lab)</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 class="footer-col-title" data-i18n="footer.colNav">Extra links</h3>
+            <ul>
+              <li><a href="#beranda" data-i18n="footer.navHome">Home</a></li>
+              <li><a href="#kategori" data-i18n="footer.navCategories">Categories</a></li>
+              <li><a href="#unggulan" data-i18n="footer.navFeatured">User's Favorite</a></li>
+              <li><a href="#testimoni" data-i18n="footer.navReviews">Reviews</a></li>
+              <li><a href="#faq" data-i18n="footer.navFaq">FAQ</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-contact">
+          <h3 class="footer-col-title" data-i18n="footer.colContact">Contact</h3>
+          <p><span data-i18n="footer.contactLine1">Farme Digital Studio</span><br /><span data-i18n="footer.contactLine2">VibeCoding Software Store</span></p>
+          <p>hello@farmedigital.id</p>
+          <p data-i18n="footer.contactLine3">Official Lifetime Licenses</p>
+        </div>
+
+        <div class="footer-wordmark-wrap" aria-hidden="true">
+          <img
+            src="./assets/farme-digital-logo.png"
+            alt=""
+            class="footer-wordmark-logo"
+            width="140"
+            height="140"
+          />
+          <div class="footer-wordmark">Farme Digital</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- NATIVE MODAL DIALOG: PRODUCT DETAIL & ORDER (Clean & Simple) -->
+  <dialog id="product-dialog" class="fd-dialog" closedby="any" aria-labelledby="product-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div class="dialog-hero-row">
+          <div class="dialog-app-icon-wrap" id="product-dialog-icon-wrap">
+            <img id="product-dialog-icon" src="./assets/youtube-auto-flow.png" alt="" width="56" height="56" />
+          </div>
+          <div class="dialog-hero-meta">
+            <h1 id="product-dialog-title" class="dialog-title"></h1>
+            <div class="dialog-submeta">
+              <span id="product-dialog-category"></span>
+              <span aria-hidden="true">·</span>
+              <span class="dialog-rating-inline" id="product-dialog-rating"></span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="dialog-close-btn" id="product-dialog-close" aria-label="Close product details">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Step 1: Clean Overview -->
+      <div id="product-overview-view">
+        <div class="dialog-video-wrap" id="product-dialog-video-wrap" hidden>
+          <video
+            id="product-dialog-video"
+            class="dialog-video"
+            controls
+            playsinline
+            preload="none"
+            width="1280"
+            height="720"
+          ></video>
+        </div>
+        <p class="dialog-description" id="product-dialog-desc"></p>
+        <ul class="dialog-features-list" id="product-dialog-features"></ul>
+
+        <div class="dialog-footer-bar">
+          <div>
+            <div class="dialog-price-row">
+              <strong class="dialog-price-main" id="product-dialog-price"></strong>
+              <span class="dialog-price-strike" id="product-dialog-original"></span>
+            </div>
+            <div class="dialog-platform" id="product-dialog-license">One-Time · Lifetime License</div>
+          </div>
+          <button type="button" class="btn-dark dialog-buy-btn" id="product-dialog-buy-btn" autofocus data-i18n="modal.buyNow">
+            Order License Now
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Clean Minimal Checkout -->
+      <div id="product-order-box" class="dialog-checkout-view" hidden>
+        <div class="dialog-checkout-head">
+          <button type="button" class="dialog-back-btn" id="order-back-btn" aria-label="Back to overview">
+            ← <span data-i18n="modal.backBtn">Back</span>
+          </button>
+          <span class="dialog-checkout-price" id="checkout-summary-price"></span>
+        </div>
+
+        <form id="quick-order-form" class="dialog-order-form">
+          <label class="dialog-field">
+            <span data-i18n="modal.nameLabel">Full Name</span>
+            <input type="text" name="buyerName" id="buyer-name-input" required placeholder="e.g. Alex Carter" />
+          </label>
+          <label class="dialog-field">
+            <span data-i18n="modal.contactLabel">Email / WhatsApp</span>
+            <input type="text" name="buyerContact" id="buyer-contact-input" required placeholder="alex@email.com or +62..." />
+          </label>
+          <div class="dialog-order-actions">
+            <button type="button" class="dialog-secondary-btn" id="copy-order-btn" data-i18n="modal.copyBtn">Copy Summary</button>
+            <button type="submit" class="btn-dark dialog-submit-btn" data-i18n="modal.submitBtn">Request License</button>
+          </div>
+          <p class="dialog-order-feedback" id="order-feedback" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- NATIVE MODAL DIALOG: FULL CATALOG -->
+  <dialog id="catalog-dialog" class="fd-dialog fd-dialog-wide" closedby="any" aria-labelledby="catalog-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div class="catalog-header-brand">
+          <span class="catalog-logo-tile">
+            <img src="./assets/farme-digital-logo.png" alt="Farme Digital" width="26" height="26" />
+          </span>
+          <div>
+            <h1 id="catalog-dialog-title" class="dialog-title" data-i18n="modal.catalogTitle">All Farme Digital Apps</h1>
+            <p class="dialog-submeta" data-i18n="modal.catalogShortDesc">One-time payment · Runs locally on Windows</p>
+          </div>
+        </div>
+        <button type="button" class="dialog-close-btn" id="catalog-dialog-close" aria-label="Close catalog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="catalog-modal-grid" id="catalog-modal-grid"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js?v=20261214v7"></script>
+  <script defer src="./assets/farme-bot.js?v=20261214v7"></script>
+</body>
+</html>

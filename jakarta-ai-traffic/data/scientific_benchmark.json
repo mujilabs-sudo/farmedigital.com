@@ -1,0 +1,669 @@
+{
+  "generated_at_wib": "2026-12-11 16:48:15 WIB",
+  "empirical": {
+    "timeseries_rows": 4654,
+    "corridor_rows": 1395,
+    "first_ts": "2026-12-11 10:25:06 WIB",
+    "last_ts": "2026-12-11 16:47:12 WIB",
+    "composition": {
+      "motor": 0.3299,
+      "mobil": 0.5092,
+      "bus": 0.0535,
+      "truk": 0.1074
+    },
+    "avg_smp": 7.82,
+    "avg_speed_kmh": 25.0,
+    "avg_flux_per_min": 48.4,
+    "corridor_actions_all": {
+      "PRE_CLEAR_FOR_PLATOON": 584,
+      "HOLD_GREEN_FOR_PLATOON": 10,
+      "BUS_PRIORITY_CORRIDOR": 729,
+      "ADAPTIVE_SYNC_FLOW": 40,
+      "ANTI_SPILLBACK_HOLD": 32
+    },
+    "corridor_actions_post_roi": {
+      "BUS_PRIORITY_CORRIDOR": 113,
+      "PRE_CLEAR_FOR_PLATOON": 328,
+      "ADAPTIVE_SYNC_FLOW": 38,
+      "HOLD_GREEN_FOR_PLATOON": 6,
+      "ANTI_SPILLBACK_HOLD": 7
+    },
+    "timeline_15m": [
+      {
+        "time_wib": "10:15",
+        "samples": 29,
+        "avg_smp": 5.61,
+        "max_smp": 14.6,
+        "avg_speed_kmh": 20.8,
+        "avg_flux_per_min": 28.2,
+        "avg_queue": 3.1
+      },
+      {
+        "time_wib": "10:30",
+        "samples": 75,
+        "avg_smp": 10.15,
+        "max_smp": 24.7,
+        "avg_speed_kmh": 18.7,
+        "avg_flux_per_min": 40.7,
+        "avg_queue": 6.5
+      },
+      {
+        "time_wib": "10:45",
+        "samples": 136,
+        "avg_smp": 8.81,
+        "max_smp": 24.0,
+        "avg_speed_kmh": 21.6,
+        "avg_flux_per_min": 48.9,
+        "avg_queue": 3.4
+      },
+      {
+        "time_wib": "11:00",
+        "samples": 175,
+        "avg_smp": 7.9,
+        "max_smp": 18.6,
+        "avg_speed_kmh": 25.1,
+        "avg_flux_per_min": 50.1,
+        "avg_queue": 2.4
+      },
+      {
+        "time_wib": "11:15",
+        "samples": 352,
+        "avg_smp": 8.07,
+        "max_smp": 17.0,
+        "avg_speed_kmh": 25.0,
+        "avg_flux_per_min": 53.2,
+        "avg_queue": 2.1
+      },
+      {
+        "time_wib": "11:30",
+        "samples": 356,
+        "avg_smp": 8.16,
+        "max_smp": 19.2,
+        "avg_speed_kmh": 25.0,
+        "avg_flux_per_min": 53.1,
+        "avg_queue": 2.1
+      },
+      {
+        "time_wib": "11:45",
+        "samples": 352,
+        "avg_smp": 9.42,
+        "max_smp": 19.8,
+        "avg_speed_kmh": 24.8,
+        "avg_flux_per_min": 53.5,
+        "avg_queue": 2.3
+      },
+      {
+        "time_wib": "12:00",
+        "samples": 352,
+        "avg_smp": 8.7,
+        "max_smp": 18.7,
+        "avg_speed_kmh": 22.8,
+        "avg_flux_per_min": 44.5,
+        "avg_queue": 2.4
+      },
+      {
+        "time_wib": "12:15",
+        "samples": 356,
+        "avg_smp": 7.98,
+        "max_smp": 17.5,
+        "avg_speed_kmh": 24.7,
+        "avg_flux_per_min": 38.3,
+        "avg_queue": 2.6
+      },
+      {
+        "time_wib": "12:30",
+        "samples": 352,
+        "avg_smp": 8.24,
+        "max_smp": 20.6,
+        "avg_speed_kmh": 24.0,
+        "avg_flux_per_min": 41.7,
+        "avg_queue": 2.0
+      },
+      {
+        "time_wib": "12:45",
+        "samples": 347,
+        "avg_smp": 8.34,
+        "max_smp": 16.4,
+        "avg_speed_kmh": 25.4,
+        "avg_flux_per_min": 52.5,
+        "avg_queue": 2.1
+      },
+      {
+        "time_wib": "13:00",
+        "samples": 341,
+        "avg_smp": 7.8,
+        "max_smp": 17.4,
+        "avg_speed_kmh": 24.8,
+        "avg_flux_per_min": 46.6,
+        "avg_queue": 2.0
+      },
+      {
+        "time_wib": "13:15",
+        "samples": 349,
+        "avg_smp": 8.64,
+        "max_smp": 17.7,
+        "avg_speed_kmh": 24.3,
+        "avg_flux_per_min": 53.6,
+        "avg_queue": 2.2
+      },
+      {
+        "time_wib": "13:30",
+        "samples": 106,
+        "avg_smp": 11.36,
+        "max_smp": 19.2,
+        "avg_speed_kmh": 22.3,
+        "avg_flux_per_min": 37.9,
+        "avg_queue": 2.6
+      },
+      {
+        "time_wib": "13:45",
+        "samples": 162,
+        "avg_smp": 5.32,
+        "max_smp": 18.0,
+        "avg_speed_kmh": 27.9,
+        "avg_flux_per_min": 51.8,
+        "avg_queue": 1.3
+      },
+      {
+        "time_wib": "14:00",
+        "samples": 165,
+        "avg_smp": 5.3,
+        "max_smp": 15.9,
+        "avg_speed_kmh": 28.6,
+        "avg_flux_per_min": 48.4,
+        "avg_queue": 1.4
+      },
+      {
+        "time_wib": "14:15",
+        "samples": 155,
+        "avg_smp": 5.32,
+        "max_smp": 18.4,
+        "avg_speed_kmh": 29.2,
+        "avg_flux_per_min": 50.6,
+        "avg_queue": 1.4
+      },
+      {
+        "time_wib": "14:30",
+        "samples": 170,
+        "avg_smp": 5.22,
+        "max_smp": 16.2,
+        "avg_speed_kmh": 29.6,
+        "avg_flux_per_min": 49.3,
+        "avg_queue": 1.6
+      },
+      {
+        "time_wib": "14:45",
+        "samples": 91,
+        "avg_smp": 5.2,
+        "max_smp": 15.7,
+        "avg_speed_kmh": 28.9,
+        "avg_flux_per_min": 51.2,
+        "avg_queue": 1.5
+      },
+      {
+        "time_wib": "15:00",
+        "samples": 70,
+        "avg_smp": 7.54,
+        "max_smp": 16.2,
+        "avg_speed_kmh": 23.4,
+        "avg_flux_per_min": 63.8,
+        "avg_queue": 2.2
+      },
+      {
+        "time_wib": "15:15",
+        "samples": 20,
+        "avg_smp": 6.42,
+        "max_smp": 14.2,
+        "avg_speed_kmh": 23.2,
+        "avg_flux_per_min": 25.1,
+        "avg_queue": 2.5
+      },
+      {
+        "time_wib": "16:30",
+        "samples": 121,
+        "avg_smp": 4.76,
+        "max_smp": 11.2,
+        "avg_speed_kmh": 25.4,
+        "avg_flux_per_min": 43.7,
+        "avg_queue": 1.1
+      },
+      {
+        "time_wib": "16:45",
+        "samples": 22,
+        "avg_smp": 4.97,
+        "max_smp": 10.1,
+        "avg_speed_kmh": 24.8,
+        "avg_flux_per_min": 57.3,
+        "avg_queue": 1.2
+      }
+    ],
+    "waves": [
+      0.99,
+      1.25,
+      1.07,
+      0.9,
+      1.19,
+      1.1,
+      1.07,
+      0.9,
+      1.05,
+      1.12,
+      0.99,
+      1.06,
+      1.05,
+      1.37,
+      1.17,
+      1.22,
+      0.99,
+      1.23,
+      1.07,
+      1.1,
+      1.02,
+      0.91,
+      1.04,
+      0.99,
+      1.07,
+      1.11,
+      1.02,
+      1.16,
+      1.15,
+      0.93,
+      1.06,
+      0.95,
+      1.03,
+      1.06,
+      0.99,
+      1.06,
+      1.18,
+      1.33,
+      1.04,
+      0.62,
+      0.68,
+      0.66,
+      0.72,
+      0.7,
+      0.6,
+      0.68,
+      0.92,
+      0.62
+    ]
+  },
+  "benchmarks": [
+    {
+      "id": "empirical_slipi",
+      "name": "Replay Empiris Slipi / S. Parman (Data CSV Nyata)",
+      "arm_rates_per_min": [
+        44,
+        14,
+        24,
+        11
+      ],
+      "duration_min": 30,
+      "static": {
+        "avg_veh_delay_sec": 206.4,
+        "avg_pax_delay_sec": 247.6,
+        "wasted_green_sec": 227.0,
+        "completed_vehicles": 2059,
+        "max_queue": 609,
+        "gap_out_count": 0,
+        "bus_prio_count": 0,
+        "idle_fuel_liters_30m": 158.59
+      },
+      "webster_fixed": {
+        "avg_veh_delay_sec": 54.2,
+        "avg_pax_delay_sec": 55.6,
+        "wasted_green_sec": 28.2,
+        "completed_vehicles": 2631,
+        "max_queue": 175,
+        "gap_out_count": 0,
+        "bus_prio_count": 0,
+        "idle_fuel_liters_30m": 39.96,
+        "green_plan_sec": [
+          47.3,
+          15.1,
+          25.8,
+          11.8
+        ]
+      },
+      "ai": {
+        "avg_veh_delay_sec": 57.2,
+        "avg_pax_delay_sec": 55.9,
+        "wasted_green_sec": 9.4,
+        "completed_vehicles": 2605,
+        "max_queue": 194,
+        "gap_out_count": 33,
+        "bus_prio_count": 12,
+        "idle_fuel_liters_30m": 41.72
+      },
+      "improvement": {
+        "veh_delay_pct": 72.3,
+        "pax_delay_pct": 77.4,
+        "wasted_green_pct": 95.9,
+        "max_queue_pct": 68.1,
+        "throughput_gain_pct": 26.5
+      },
+      "improvement_vs_webster": {
+        "veh_delay_pct": -5.5,
+        "pax_delay_pct": -0.5,
+        "wasted_green_pct": 66.7,
+        "max_queue_pct": -10.9,
+        "throughput_gain_pct": -1.0
+      },
+      "jakarta_236_apill_impact": {
+        "vs_static_raw": {
+          "apill_count": 236,
+          "realism_factor": 1.0,
+          "fuel_saved_l_day_per_apill": 3272.4,
+          "fuel_saved_l_day_city": 772286,
+          "rupiah_saved_million_day_city": 7722.9,
+          "co2_reduced_ton_day_city": 1784.0
+        },
+        "vs_static_conservative_35pct": {
+          "apill_count": 236,
+          "realism_factor": 0.35,
+          "fuel_saved_l_day_per_apill": 1145.3,
+          "fuel_saved_l_day_city": 270291,
+          "rupiah_saved_million_day_city": 2702.9,
+          "co2_reduced_ton_day_city": 624.4
+        },
+        "vs_webster_conservative_35pct": {
+          "apill_count": 236,
+          "realism_factor": 0.35,
+          "fuel_saved_l_day_per_apill": 0.0,
+          "fuel_saved_l_day_city": 0,
+          "rupiah_saved_million_day_city": 0.0,
+          "co2_reduced_ton_day_city": 0.0
+        }
+      },
+      "jakarta_222_apill_impact": {
+        "fuel_saved_l_day_per_apill": 3272.4,
+        "fuel_saved_l_day_222": 726473,
+        "rupiah_saved_million_day_222": 7264.7,
+        "co2_reduced_ton_day_222": 1678.2,
+        "co2_reduced_ton_year_222": 612543.0
+      }
+    },
+    {
+      "id": "user_case_40_10_15_8",
+      "name": "Kasus Asimetris (Jalan A=40, B=10, C=15, D=8)",
+      "arm_rates_per_min": [
+        40,
+        10,
+        15,
+        8
+      ],
+      "duration_min": 30,
+      "static": {
+        "avg_veh_delay_sec": 184.9,
+        "avg_pax_delay_sec": 203.7,
+        "wasted_green_sec": 404.6,
+        "completed_vehicles": 1638,
+        "max_queue": 512,
+        "gap_out_count": 0,
+        "bus_prio_count": 0,
+        "idle_fuel_liters_30m": 109.23
+      },
+      "webster_fixed": {
+        "avg_veh_delay_sec": 35.0,
+        "avg_pax_delay_sec": 37.9,
+        "wasted_green_sec": 132.4,
+        "completed_vehicles": 2082,
+        "max_queue": 77,
+        "gap_out_count": 0,
+        "bus_prio_count": 0,
+        "idle_fuel_liters_30m": 20.44,
+        "green_plan_sec": [
+          54.8,
+          13.7,
+          20.5,
+          11.0
+        ]
+      },
+      "ai": {
+        "avg_veh_delay_sec": 25.7,
+        "avg_pax_delay_sec": 23.5,
+        "wasted_green_sec": 23.6,
+        "completed_vehicles": 2073,
+        "max_queue": 66,
+        "gap_out_count": 71,
+        "bus_prio_count": 1,
+        "idle_fuel_liters_30m": 14.11
+      },
+      "improvement": {
+        "veh_delay_pct": 86.1,
+        "pax_delay_pct": 88.5,
+        "wasted_green_pct": 94.2,
+        "max_queue_pct": 87.1,
+        "throughput_gain_pct": 26.6
+      },
+      "improvement_vs_webster": {
+        "veh_delay_pct": 26.6,
+        "pax_delay_pct": 38.0,
+        "wasted_green_pct": 82.2,
+        "max_queue_pct": 14.3,
+        "throughput_gain_pct": -0.4
+      },
+      "jakarta_236_apill_impact": {
+        "vs_static_raw": {
+          "apill_count": 236,
+          "realism_factor": 1.0,
+          "fuel_saved_l_day_per_apill": 2663.4,
+          "fuel_saved_l_day_city": 628562,
+          "rupiah_saved_million_day_city": 6285.6,
+          "co2_reduced_ton_day_city": 1452.0
+        },
+        "vs_static_conservative_35pct": {
+          "apill_count": 236,
+          "realism_factor": 0.35,
+          "fuel_saved_l_day_per_apill": 932.2,
+          "fuel_saved_l_day_city": 219999,
+          "rupiah_saved_million_day_city": 2200.0,
+          "co2_reduced_ton_day_city": 508.2
+        },
+        "vs_webster_conservative_35pct": {
+          "apill_count": 236,
+          "realism_factor": 0.35,
+          "fuel_saved_l_day_per_apill": 62.0,
+          "fuel_saved_l_day_city": 14632,
+          "rupiah_saved_million_day_city": 146.3,
+          "co2_reduced_ton_day_city": 33.8
+        }
+      },
+      "jakarta_222_apill_impact": {
+        "fuel_saved_l_day_per_apill": 2663.4,
+        "fuel_saved_l_day_222": 591275,
+        "rupiah_saved_million_day_222": 5912.8,
+        "co2_reduced_ton_day_222": 1365.8,
+        "co2_reduced_ton_year_222": 498517.0
+      }
+    },
+    {
+      "id": "rush_hour_jakarta",
+      "name": "Jam Sibuk Pagi/Sore Jakarta (Beban Tinggi + Bus TJ)",
+      "arm_rates_per_min": [
+        54,
+        18,
+        36,
+        16
+      ],
+      "duration_min": 30,
+      "static": {
+        "avg_veh_delay_sec": 272.5,
+        "avg_pax_delay_sec": 300.6,
+        "wasted_green_sec": 106.2,
+        "completed_vehicles": 2360,
+        "max_queue": 1095,
+        "gap_out_count": 0,
+        "bus_prio_count": 0,
+        "idle_fuel_liters_30m": 272.55
+      },
+      "webster_fixed": {
+        "avg_veh_delay_sec": 175.1,
+        "avg_pax_delay_sec": 181.2,
+        "wasted_green_sec": 2.8,
+        "completed_vehicles": 2791,
+        "max_queue": 765,
+        "gap_out_count": 0,
+        "bus_prio_count": 0,
+        "idle_fuel_liters_30m": 172.25,
+        "green_plan_sec": [
+          43.5,
+          14.5,
+          29.0,
+          12.9
+        ]
+      },
+      "ai": {
+        "avg_veh_delay_sec": 163.5,
+        "avg_pax_delay_sec": 169.5,
+        "wasted_green_sec": 4.2,
+        "completed_vehicles": 2869,
+        "max_queue": 795,
+        "gap_out_count": 11,
+        "bus_prio_count": 15,
+        "idle_fuel_liters_30m": 161.21
+      },
+      "improvement": {
+        "veh_delay_pct": 40.0,
+        "pax_delay_pct": 43.6,
+        "wasted_green_pct": 96.0,
+        "max_queue_pct": 27.4,
+        "throughput_gain_pct": 21.6
+      },
+      "improvement_vs_webster": {
+        "veh_delay_pct": 6.6,
+        "pax_delay_pct": 6.5,
+        "wasted_green_pct": -50.0,
+        "max_queue_pct": -3.9,
+        "throughput_gain_pct": 2.8
+      },
+      "jakarta_236_apill_impact": {
+        "vs_static_raw": {
+          "apill_count": 236,
+          "realism_factor": 1.0,
+          "fuel_saved_l_day_per_apill": 3117.5,
+          "fuel_saved_l_day_city": 735730,
+          "rupiah_saved_million_day_city": 7357.3,
+          "co2_reduced_ton_day_city": 1699.5
+        },
+        "vs_static_conservative_35pct": {
+          "apill_count": 236,
+          "realism_factor": 0.35,
+          "fuel_saved_l_day_per_apill": 1091.1,
+          "fuel_saved_l_day_city": 257500,
+          "rupiah_saved_million_day_city": 2575.0,
+          "co2_reduced_ton_day_city": 594.8
+        },
+        "vs_webster_conservative_35pct": {
+          "apill_count": 236,
+          "realism_factor": 0.35,
+          "fuel_saved_l_day_per_apill": 108.2,
+          "fuel_saved_l_day_city": 25535,
+          "rupiah_saved_million_day_city": 255.3,
+          "co2_reduced_ton_day_city": 59.0
+        }
+      },
+      "jakarta_222_apill_impact": {
+        "fuel_saved_l_day_per_apill": 3117.5,
+        "fuel_saved_l_day_222": 692085,
+        "rupiah_saved_million_day_222": 6920.9,
+        "co2_reduced_ton_day_222": 1598.7,
+        "co2_reduced_ton_year_222": 583526.0
+      }
+    },
+    {
+      "id": "bursty_platoon",
+      "name": "Gelombang Platoon Tidak Merata (Uji Hulu + Gap-Out)",
+      "arm_rates_per_min": [
+        38,
+        16,
+        30,
+        12
+      ],
+      "duration_min": 30,
+      "static": {
+        "avg_veh_delay_sec": 181.2,
+        "avg_pax_delay_sec": 190.3,
+        "wasted_green_sec": 208.4,
+        "completed_vehicles": 2167,
+        "max_queue": 660,
+        "gap_out_count": 0,
+        "bus_prio_count": 0,
+        "idle_fuel_liters_30m": 139.39
+      },
+      "webster_fixed": {
+        "avg_veh_delay_sec": 59.6,
+        "avg_pax_delay_sec": 62.8,
+        "wasted_green_sec": 33.2,
+        "completed_vehicles": 2644,
+        "max_queue": 181,
+        "gap_out_count": 0,
+        "bus_prio_count": 0,
+        "idle_fuel_liters_30m": 45.62,
+        "green_plan_sec": [
+          39.6,
+          16.7,
+          31.2,
+          12.5
+        ]
+      },
+      "ai": {
+        "avg_veh_delay_sec": 51.0,
+        "avg_pax_delay_sec": 49.2,
+        "wasted_green_sec": 8.2,
+        "completed_vehicles": 2676,
+        "max_queue": 160,
+        "gap_out_count": 33,
+        "bus_prio_count": 4,
+        "idle_fuel_liters_30m": 37.8
+      },
+      "improvement": {
+        "veh_delay_pct": 71.9,
+        "pax_delay_pct": 74.1,
+        "wasted_green_pct": 96.1,
+        "max_queue_pct": 75.8,
+        "throughput_gain_pct": 23.5
+      },
+      "improvement_vs_webster": {
+        "veh_delay_pct": 14.4,
+        "pax_delay_pct": 21.7,
+        "wasted_green_pct": 75.3,
+        "max_queue_pct": 11.6,
+        "throughput_gain_pct": 1.2
+      },
+      "jakarta_236_apill_impact": {
+        "vs_static_raw": {
+          "apill_count": 236,
+          "realism_factor": 1.0,
+          "fuel_saved_l_day_per_apill": 2844.5,
+          "fuel_saved_l_day_city": 671302,
+          "rupiah_saved_million_day_city": 6713.0,
+          "co2_reduced_ton_day_city": 1550.7
+        },
+        "vs_static_conservative_35pct": {
+          "apill_count": 236,
+          "realism_factor": 0.35,
+          "fuel_saved_l_day_per_apill": 995.6,
+          "fuel_saved_l_day_city": 234962,
+          "rupiah_saved_million_day_city": 2349.6,
+          "co2_reduced_ton_day_city": 542.8
+        },
+        "vs_webster_conservative_35pct": {
+          "apill_count": 236,
+          "realism_factor": 0.35,
+          "fuel_saved_l_day_per_apill": 76.6,
+          "fuel_saved_l_day_city": 18078,
+          "rupiah_saved_million_day_city": 180.8,
+          "co2_reduced_ton_day_city": 41.8
+        }
+      },
+      "jakarta_222_apill_impact": {
+        "fuel_saved_l_day_per_apill": 2844.5,
+        "fuel_saved_l_day_222": 631479,
+        "rupiah_saved_million_day_222": 6314.8,
+        "co2_reduced_ton_day_222": 1458.7,
+        "co2_reduced_ton_year_222": 532426.0
+      }
+    }
+  ]
+}

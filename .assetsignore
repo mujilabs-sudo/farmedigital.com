@@ -1,0 +1,14 @@
+wrangler.jsonc
+.assetsignore
+.wrangler
+.git
+.gitignore
+node_modules
+worker.ts
+lokameter-api
+worker-configuration.d.ts
+tsconfig.json
+package.json
+package-lock.json
+node_modules/**
+lokameter-api/**

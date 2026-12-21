@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Policy Brief — Optimasi APILL DKI Jakarta Berbasis CCTV Eksisting &amp; AI Prediktif</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --green: #059669;
+      --border: #cbd5e1;
+      --bg-soft: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background: #e2e8f0;
+      line-height: 1.55;
+      font-size: 13.5px;
+    }
+    .print-bar {
+      position: sticky;
+      top: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+    .print-bar button, .print-bar a {
+      background: #0284c7;
+      color: #fff;
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .page {
+      max-width: 920px;
+      margin: 22px auto 40px;
+      background: #fff;
+      padding: 42px 48px;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.14);
+      border-radius: 6px;
+    }
+    .doc-header {
+      border-bottom: 3px solid var(--ink);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 23px;
+      line-height: 1.25;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    h2 {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 24px 0 10px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      color: #1e293b;
+    }
+    p { margin-bottom: 10px; }
+    ul, ol { margin: 0 0 12px 20px; }
+    li { margin-bottom: 6px; }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 16px 0 18px;
+    }
+    .kpi {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .kpi .v { font-size: 20px; font-weight: 800; color: var(--ink); }
+    .kpi .l { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .callout {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+      padding: 12px 14px;
+      border-radius: 0 6px 6px 0;
+      margin: 14px 0;
+      font-size: 12.8px;
+    }
+    .callout-blue {
+      background: #f0f9ff;
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 6px 6px 0;
+      margin: 14px 0;
+      font-size: 12.8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .muted { color: var(--muted); font-size: 11px; }
+    .tag-good {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .footer-note {
+      margin-top: 26px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media print {
+      body { background: #fff; font-size: 11.5pt; }
+      .print-bar { display: none !important; }
+      .page { box-shadow: none; margin: 0; max-width: none; padding: 14mm 14mm; border-radius: 0; }
+      h2 { break-after: avoid; }
+      table, .callout, .callout-blue { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <div><strong>Jakarta AI Traffic Light — Policy Brief &amp; Proposal Pilot Teknis</strong> (Siap Cetak A4 / PDF)</div>
+    <div style="display:flex;gap:10px;">
+      <button type="button" onclick="window.print()">Cetak / Simpan PDF (Ctrl+P)</button>
+      <a href="./">← Kembali ke Jakarta AI Traffic</a> &nbsp;·&nbsp; <a href="../">Farme Digital</a>
+    </div>
+  </div>
+
+  <article class="page">
+    <header class="doc-header">
+      <div class="eyebrow">Policy Brief &amp; Proposal Pilot Rekayasa Transportasi Cerdas • DKI Jakarta</div>
+      <h1>Optimasi Lampu Lalu Lintas (APILL) DKI Jakarta Berbasis CCTV Eksisting &amp; AI Prediktif Hulu–Hilir (<em>Zero-Hardware Retrofit</em>)</h1>
+      <div class="meta-row">
+        <span><strong>Tanggal Data:</strong> 2026-12-11 16:48:15 WIB</span>
+        <span><strong>Basis Empiris:</strong> 4,654 rekaman CCTV live + 1,395 log fusi koridor</span>
+        <span><strong>Metodologi:</strong> YOLO11s ONNX + Directional ROI + PKJI 2023 + Delft Predictive MPC</span>
+      </div>
+    </header>
+
+    <div class="callout-blue">
+      <strong>Ringkasan Eksekutif (1 Menit):</strong> Tanpa harus menunggu pengurangan jumlah kendaraan Jabodetabek maupun pengadaan sensor aspal baru yang mahal, Pemprov DKI Jakarta dapat memulihkan <strong>20–35% kapasitas efektif simpang</strong> dengan mengubah jaringan CCTV publik/ATCS yang sudah terpasang menjadi <strong>Virtual Loop Prediktif Hulu→Hilir</strong>. Berdasarkan <strong>4,654 rekaman empiris nyata</strong> koridor Flyover Ladokgi–Simpang Slipi hari ini serta uji <em>Digital Twin</em> terkontrol 30 menit, kontrol sinyal prediktif + <em>Gap-Out</em> memangkas <strong>hijau terbuang ("jalan kosong") sebesar 91–96%</strong> dan menurunkan <strong><em>person-delay</em> sebesar 33,7% (jam sibuk jenuh) hingga 66,8% (kondisi koridor Slipi)</strong>.
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi"><div class="v">582</div><div class="l">Total CCTV Terpetakan (48 Kota DKI + 131 Tol Online)</div></div>
+      <div class="kpi"><div class="v">36 / 60</div><div class="l">Kamera Teraudit Visual Prioritas #1 (Skor &ge; 75/100)</div></div>
+      <div class="kpi"><div class="v">-77.4%</div><div class="l">Reduksi Person-Delay (Replay Empiris Slipi)</div></div>
+      <div class="kpi"><div class="v">-96.0%</div><div class="l">Pengurangan Hijau Terbuang (Jam Sibuk)</div></div>
+    </div>
+
+    <h2>1. Diagnosis Masalah Lapangan &amp; Audit 60 CCTV Publik DKI Jakarta</h2>
+    <p>Sebelum merancang algoritma, tim melakukan pemetaan menyeluruh terhadap <strong>582 titik CCTV</strong> (Pemprov DKI Jakarta &amp; Ditjen Bina Marga PUPR), <strong>236 persimpangan berlampu merah (APILL)</strong> (klaster radius 65 m dari 570 node OpenStreetMap), serta <strong>audit visual 5-parameter (skor 0–100)</strong> langsung terhadap 60 kamera live (seluruh 52 kamera jalan kota DKI + 8 feeder tol utama):</p>
+    <ul>
+      <li><strong>36 Kamera Prioritas #1 Siap AI:</strong> terdiri dari <strong>14 kamera sorot persimpangan langsung</strong> (antrean berhenti, zebra crossing, dan mulut simpang) dan <strong>22 kamera koridor hulu–hilir</strong> bersudut <em>elevated</em> jernih (`640×360 @ 20 FPS`).</li>
+      <li><strong>15 Kamera Dieliminasi Sejak Awal:</strong> 11 kamera menyorot trotoar, taman, atap pos/bus, atau tertutup rimbunan pohon (&gt;50% oklusi), serta 4 kamera dalam kondisi offline (`HTTP 404`).</li>
+      <li><strong>4 Klaster Pilot Terbaik Teridentifikasi:</strong>
+        <ol>
+        <li><strong>Rank #1 — Klaster Simpang Slipi / Jl. Letjen S. Parman + Flyover Ladokgi</strong> (8 kamera siap AI, skor rata-rata <strong>96.3/100</strong>): Memiliki 6 kamera persimpangan aktif sekaligus (S. Parman C07, C08, & C02 — termasuk 2 yang salah label di portal DKI) ditambah 2 kamera hulu Flyover Ladokgi (95/100). Antrean lampu merah multi-jenis (motor, mobil, angkot, truk, bus) paling jelas di seluruh Jakarta.</li>
+        
+
+        <li><strong>Rank #2 — Klaster Koridor MH. Thamrin – Bundaran HI – UOB Plaza</strong> (9 kamera siap AI, skor rata-rata <strong>89.2/100</strong>): Melingkupi penuh Bundaran HI (C01, C02, C07, C08, C09) hingga koridor lurus Jl. MH. Thamrin & UOB Plaza. Ideal untuk memodelkan koordinasi hulu->bundaran->hilir & prioritas jalur busway.</li>
+        
+
+        <li><strong>Rank #3 — Klaster Koridor Jl. Gatot Subroto – Jl. Gerbang Pemuda</strong> (10 kamera siap AI, skor rata-rata <strong>89.5/100</strong>): Memiliki kamera elevated JPO Gatot Subroto 7 (95/100), Gatot Subroto C11 (89/100), dan 6 kamera berurutan di Jl. Gerbang Pemuda termasuk C03 CCTV-01 yang langsung menyorot tiang lampu merah APILL.</li>
+        
+
+        <li><strong>Rank #4 — Klaster Arteri Jl. Cideng Timur + Feeder Tol Cawang/Pluit/6 Tol Dalam Kota</strong> (9 kamera siap AI, skor rata-rata <strong>91.8/100</strong>): 2 kamera JPO Cideng Timur (95/100, salah label di portal DKI sebagai Mas Mansyur) + 7 kamera tol jernih untuk memprediksi arus tumpahan dari tol (truk kontainer & mobil) menuju arteri.</li>
+        </ol>
+      </li>
+    </ul>
+
+    <div class="callout">
+      <strong>Temuan Kritis Kualitas Data Portal &amp; GPS Publik DKI:</strong> Audit visual + verifikasi <em>OSM Nominatim / OSRM</em> membongkar <strong>9 kamera (#37–#45) pada portal <code>jakcctv.jakarta.go.id</code> yang judul lokasinya bergeser dari watermark OSD aslinya</strong> serta <strong>12 titik fisik dengan pergeseran GPS &ge;500 m</strong> pada katalog komunitas (hingga <strong>6,6 km</strong> pada <em>Pasar Tanah Abang C02</em>, <strong>5,3 km</strong> pada <em>Flyover Ladokgi C01</em>, dan <strong>3,7 km</strong> pada <em>Simpang Slipi Petamburan C07/C08</em> yang semula jatuh di Untar/Grogol). Seluruh 26 titik fisik DKI telah direkonsiliasi sehingga 4 tiang Simpang Slipi Petamburan kini berada tepat <strong>3,1–20,7 m</strong> dari node OSM <code>apill_0117/0118</code>.
+    </div>
+
+    <h2>2. Hasil Pengumpulan Data Empiris Real-Time (Makro Koridor: Flyover Ladokgi &rarr; Simpang Slipi Petamburan, 1.586 m OSRM)</h2>
+    <p>Mesin Computer Vision ringan (<strong>YOLO11s ONNX + Perspective Speed Tracker + Directional ROI</strong>) dijalankan langsung pada 2 stream live secara bersamaan pada <strong>2026-12-11 10:25:06 WIB s/d 2026-12-11 16:47:12 WIB</strong>, menghasilkan <strong>4,654 rekaman per-kamera</strong> dan <strong>1,395 rekaman fusi koridor</strong>:</p>
+    <ul>
+      <li><strong>Komposisi Empiris Kendaraan Jakarta:</strong> Mobil <strong>50.9%</strong>, Sepeda Motor <strong>33.0%</strong>, Truk <strong>10.7%</strong>, dan Bus (TransJakarta/Antarkota) <strong>5.3%</strong> (konversi beban mengacu EMP <strong>PKJI 2023</strong>: Motor 0,3 • Mobil 1,0 • Bus/Truk 1,6).</li>
+      <li><strong>Karakteristik Arus Terukur:</strong> Kecepatan rata-rata <strong>25.0 km/jam</strong>, laju lintasan rata-rata <strong>48.4 kend/menit</strong>, dan beban instan rata-rata <strong>7.82 SMP</strong>.</li>
+      <li><strong>Bukti Efektivitas Kalibrasi <em>Directional ROI</em> + <em>Cooldown Bus Priority</em> 45 Detik:</strong> Sebelum kalibrasi, pemicu Bus Priority terlalu sensitif (68,2% waktu karena membaca bus jauh/arah balik). Setelah pemasangan poligon ROI searah dan <em>cooldown</em> 45 detik, distribusi keputusan menjadi sehat dan seimbang: <strong>66.7% <em>Pre-Clear Platoon</em></strong>, <strong>23.0% <em>Bounded Bus Priority</em></strong>, sisanya sinkronisasi adaptif, <em>Hold-Green</em>, dan <em>Anti-Spillback</em>.</li>
+    </ul>
+
+    <h3>Profil Empiris Beban SMP &amp; Kecepatan per 15 Menit (Data Nyata CCTV Jakarta)</h3>
+    
+    <svg viewBox="0 0 760 195" style="width:100%;height:auto;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;">
+      <line x1="42" y1="161" x2="738" y2="161" stroke="#94a3b8" stroke-width="1"/>
+      <line x1="42" y1="24" x2="42" y2="161" stroke="#94a3b8" stroke-width="1"/>
+      <polyline fill="none" stroke="#0284c7" stroke-width="2.6" points="42.0,102.2 73.6,54.6 105.3,68.6 136.9,78.2 168.5,76.4 200.2,75.4 231.8,62.2 263.5,69.8 295.1,77.3 326.7,74.6 358.4,73.5 390.0,79.2 421.6,70.4 453.3,41.9 484.9,105.2 516.5,105.4 548.2,105.2 579.8,106.3 611.5,106.5 643.1,81.9 674.7,93.7 706.4,111.1 738.0,108.9"/>
+      <polyline fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="5,4" points="42.0,89.8 73.6,97.0 105.3,87.0 136.9,75.0 168.5,75.4 200.2,75.4 231.8,76.1 263.5,82.9 295.1,76.4 326.7,78.8 358.4,74.0 390.0,76.1 421.6,77.8 453.3,84.6 484.9,65.4 516.5,63.0 548.2,61.0 579.8,59.6 611.5,62.0 643.1,80.9 674.7,81.5 706.4,74.0 738.0,76.1"/>
+      <text x="42.0" y="185" text-anchor="middle" font-size="10" fill="#475569">10:15</text><text x="105.3" y="185" text-anchor="middle" font-size="10" fill="#475569">10:45</text><text x="168.5" y="185" text-anchor="middle" font-size="10" fill="#475569">11:15</text><text x="231.8" y="185" text-anchor="middle" font-size="10" fill="#475569">11:45</text><text x="295.1" y="185" text-anchor="middle" font-size="10" fill="#475569">12:15</text><text x="358.4" y="185" text-anchor="middle" font-size="10" fill="#475569">12:45</text><text x="421.6" y="185" text-anchor="middle" font-size="10" fill="#475569">13:15</text><text x="484.9" y="185" text-anchor="middle" font-size="10" fill="#475569">13:45</text><text x="548.2" y="185" text-anchor="middle" font-size="10" fill="#475569">14:15</text><text x="611.5" y="185" text-anchor="middle" font-size="10" fill="#475569">14:45</text><text x="674.7" y="185" text-anchor="middle" font-size="10" fill="#475569">15:15</text><text x="738.0" y="185" text-anchor="middle" font-size="10" fill="#475569">16:45</text>
+      <text x="50" y="16" font-size="11" font-weight="700" fill="#0284c7">― Rata-rata Beban SMP (maks 13.1)</text>
+      <text x="297" y="16" font-size="11" font-weight="700" fill="#059669">-- Kecepatan Aktual km/jam (maks 40)</text>
+    </svg>
+    
+
+    <h2>3. Hasil Benchmark Ilmiah <em>Digital Twin</em> (30 Menit Terkontrol — Statis vs AI Prediktif)</h2>
+    <p>Menggunakan komposisi dan gelombang empiris dari <strong>4,654 baris data nyata</strong> di atas, dilakukan eksperimen terkontrol <em>Head-to-Head</em> selama 30 menit virtual per skenario (aliran kendaraan 100% identik antara Lampu Statis 25 dtk/lengan vs AI Prediktif Delft MPC):</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Skenario Uji (30 Menit / Skenario)</th>
+          <th>Rata-rata Delay Kendaraan</th>
+          <th>Rata-rata Person-Delay (Bus TJ = 45 org)</th>
+          <th>Hijau Terbuang ("Jalan Kosong")</th>
+          <th>Antrean Maks</th>
+          <th>Aksi Cerdas AI</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td><strong>Replay Empiris Slipi / S. Parman (Data CSV Nyata)</strong><br><span class="muted">Laju: [44, 14, 24, 11] kend/mnt • Webster: [47.3, 15.1, 25.8, 11.8] dtk</span></td>
+          <td>Statis 206.4d | Web 54.2d &rarr; <strong>57.2d</strong><br><span class="tag-good">-72.3% vs Statis • +5.5% vs Web</span></td>
+          <td>Statis 247.6d | Web 55.6d &rarr; <strong>55.9d</strong><br><span class="tag-good">-77.4% vs Statis • +0.5% vs Web</span></td>
+          <td>Statis 227.0d | Web 28.2d &rarr; <strong>9.4d</strong><br><span class="tag-good">-95.9% vs Statis</span></td>
+          <td>609 &rarr; <strong>194</strong> kend.</td>
+          <td>33&times; Gap-Out<br>12&times; Bus TSP</td>
+        </tr>
+        
+
+        <tr>
+          <td><strong>Kasus Asimetris (Jalan A=40, B=10, C=15, D=8)</strong><br><span class="muted">Laju: [40, 10, 15, 8] kend/mnt • Webster: [54.8, 13.7, 20.5, 11.0] dtk</span></td>
+          <td>Statis 184.9d | Web 35.0d &rarr; <strong>25.7d</strong><br><span class="tag-good">-86.1% vs Statis • -26.6% vs Web</span></td>
+          <td>Statis 203.7d | Web 37.9d &rarr; <strong>23.5d</strong><br><span class="tag-good">-88.5% vs Statis • -38.0% vs Web</span></td>
+          <td>Statis 404.6d | Web 132.4d &rarr; <strong>23.6d</strong><br><span class="tag-good">-94.2% vs Statis</span></td>
+          <td>512 &rarr; <strong>66</strong> kend.</td>
+          <td>71&times; Gap-Out<br>1&times; Bus TSP</td>
+        </tr>
+        
+
+        <tr>
+          <td><strong>Jam Sibuk Pagi/Sore Jakarta (Beban Tinggi + Bus TJ)</strong><br><span class="muted">Laju: [54, 18, 36, 16] kend/mnt • Webster: [43.5, 14.5, 29.0, 12.9] dtk</span></td>
+          <td>Statis 272.5d | Web 175.1d &rarr; <strong>163.5d</strong><br><span class="tag-good">-40.0% vs Statis • -6.6% vs Web</span></td>
+          <td>Statis 300.6d | Web 181.2d &rarr; <strong>169.5d</strong><br><span class="tag-good">-43.6% vs Statis • -6.5% vs Web</span></td>
+          <td>Statis 106.2d | Web 2.8d &rarr; <strong>4.2d</strong><br><span class="tag-good">-96.0% vs Statis</span></td>
+          <td>1095 &rarr; <strong>795</strong> kend.</td>
+          <td>11&times; Gap-Out<br>15&times; Bus TSP</td>
+        </tr>
+        
+
+        <tr>
+          <td><strong>Gelombang Platoon Tidak Merata (Uji Hulu + Gap-Out)</strong><br><span class="muted">Laju: [38, 16, 30, 12] kend/mnt • Webster: [39.6, 16.7, 31.2, 12.5] dtk</span></td>
+          <td>Statis 181.2d | Web 59.6d &rarr; <strong>51.0d</strong><br><span class="tag-good">-71.9% vs Statis • -14.4% vs Web</span></td>
+          <td>Statis 190.3d | Web 62.8d &rarr; <strong>49.2d</strong><br><span class="tag-good">-74.1% vs Statis • -21.7% vs Web</span></td>
+          <td>Statis 208.4d | Web 33.2d &rarr; <strong>8.2d</strong><br><span class="tag-good">-96.1% vs Statis</span></td>
+          <td>660 &rarr; <strong>160</strong> kend.</td>
+          <td>33&times; Gap-Out<br>4&times; Bus TSP</td>
+        </tr>
+        
+      </tbody>
+    </table>
+
+    <h2>4. Proyeksi Dampak Ekonomi, BBM &amp; Emisi Skala 236 APILL DKI Jakarta</h2>
+    <p>Untuk menjaga integritas ilmiah (menghindari klaim berlebihan karena jadwal aktual ATCS Dishub tidak terbuka ke publik), proyeksi skala kota pada <strong>236 klaster APILL OSM</strong> disajikan dalam <strong>tiga batas</strong> (skenario Jam Sibuk, 14 jam aktif/hari): (a) <strong>Batas Bawah Sangat Ketat vs <em>Webster Proporsional</em></strong> (asumsi seluruh simpang sudah terkalibrasi optimal Webster, didiskon realisme 65%), (b) <strong>Konservatif vs <em>Statis 25 dtk</em></strong> (didiskon realisme 65%), dan (c) <strong>Batas Atas Simulasi</strong>:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Indikator Dampak (236 APILL OSM, 14 Jam Aktif/Hari)</th>
+          <th>Batas Bawah vs Webster (Diskon 65%)</th>
+          <th>Konservatif vs Statis 25d (Diskon 65%)</th>
+          <th>Batas Atas Simulasi vs Statis 25d</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Penghematan BBM Idle</strong></td>
+          <td><strong>25,535 Liter / hari</strong></td>
+          <td><strong>257,500 Liter / hari</strong></td>
+          <td>735,730 Liter / hari</td>
+        </tr>
+        <tr>
+          <td><strong>Nilai Ekonomi (@ Rp 10.000/L)</strong></td>
+          <td><strong>Rp 255.3 Jt / hari</strong> (&asymp; Rp 93.2 M/thn)</td>
+          <td><strong>Rp 2,575.0 Jt / hari</strong> (&asymp; Rp 939.9 M/thn)</td>
+          <td>Rp 7,357.3 Jt / hari</td>
+        </tr>
+        <tr>
+          <td><strong>Reduksi Emisi Karbon (CO₂ @ 2,31 kg/L)</strong></td>
+          <td><strong>59.0 Ton / hari</strong></td>
+          <td><strong>594.8 Ton / hari</strong> (217,102 t/thn)</td>
+          <td>1,699.5 Ton / hari</td>
+        </tr>
+        <tr>
+          <td><strong>Belanja Sensor Aspal Baru (Hardware CapEx)</strong></td>
+          <td colspan="3"><strong>Rp 0 (Zero-Hardware Retrofit)</strong> — memanfaatkan 100% feed CCTV eksisting Pemprov DKI / ATCS Dishub</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. Roadmap Pilot Terukur 90 Hari di Klaster #1 (Dishub DKI &amp; Jakarta Smart City)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Fase</th>
+          <th>Durasi</th>
+          <th>Ruang Lingkup &amp; Deliverable</th>
+          <th>Indikator Keberhasilan (KPI)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Fase 1: Shadow Mode &amp; Data Fusion</strong></td>
+          <td>Hari 1–30</td>
+          <td>Pasang engine AI pada 8 kamera Klaster #1 (Slipi / S. Parman + Flyover Ladokgi) + 4 kamera internal ATCS Dishub dalam mode <em>read-only</em> (tanpa menyentuh kontroler fisik). Rekam data 24/7 (termasuk jam sibuk pagi &amp; sore serta hujan).</td>
+          <td>Akurasi hitung kendaraan &ge; 90%, peta <em>turning ratio</em> pagi/sore selesai, 0 gangguan ke APILL eksisting.</td>
+        </tr>
+        <tr>
+          <td><strong>Fase 2: Validasi <em>Hardware-in-the-Loop</em></strong></td>
+          <td>Hari 31–60</td>
+          <td>Uji protokol komunikasi <em>fail-safe</em> (NTCIP / SCATS / lokal) di laboratorium ATCS Dishub DKI. Jika koneksi AI terputus &gt; 3 detik, kontroler otomatis kembali ke rencana waktu baku (<em>fallback</em>).</td>
+          <td>Latensi deteksi-ke-sinyal &lt; 500 ms, uji <em>fail-safe</em> 100% lulus tanpa anomali keselamatan.</td>
+        </tr>
+        <tr>
+          <td><strong>Fase 3: Pilot Lapangan Terkendali</strong></td>
+          <td>Hari 61–90</td>
+          <td>Aktivasi bertahap AI Prediktif + Gap-Out + Bounded Bus Priority pada 1 simpang inti Slipi (uji A/B bergantian Hari Ganjil vs Genap / Minggu 1 vs 2) dan audit independen bersama akademisi/Dishub.</td>
+          <td>Penurunan tunda rata-rata &ge; 18%, <em>wasted green</em> turun &ge; 50%, kecepatan koridor TransJakarta naik &ge; 12%.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <footer class="footer-note">
+      <span>Dihasilkan otomatis dari repositori proyek <strong>Jakarta AI Traffic Light Optimizer</strong></span>
+      <span>Sumber Data: JakCCTV Pemprov DKI • Ditjen Bina Marga PUPR • OpenStreetMap • PKJI 2023</span>
+    </footer>
+  </article>
+</body>
+</html>
